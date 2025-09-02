@@ -93,9 +93,9 @@ to completion, but the behaviour changes if A wins or B wins. This can lead to
 very complicated and hard to diagnose bugs.
 
 Some of these risks can be mitigated using \emph{synchronisation primitives}.
-These are kernel constructs that guarentee behaviour across threads. For
+These are kernel constructs that guarantee behaviour across threads. For
 example, the \emph{mutex} can be used to make a resource
-\emph{mutually-exclusive}, that is, to allow acces to only one thread at a time.
+\emph{mutually-exclusive}, that is, to allow access to only one thread at a time.
 \emph{Semaphores} and \emph{condition variables} are further examples. In the
 context of the 464 assignment, care must be taken to ensure that all
 calculations are being done from the same iteration. This is because an
@@ -106,10 +106,10 @@ same time. This does not apply \emph{within} the iteration though.
 \section{Troubleshooting}
 
 When running into trouble with multithreading, it is often helpful to scale back
-towards a minimum workable example until the problem disapears. For example, if
+towards a minimum workable example until the problem disappears. For example, if
 running into issues with 10 threads, does running with 1 child thread reproduce
 the issue? Does running the same code in just the main thread work? Try to
-narrow down where the problem is occuring. Perhaps you are trying to
+narrow down where the problem is occurring. Perhaps you are trying to
 simultaneously access a shared resource (remember: variables/memory are a shared
 resource too!) and either need to ensure they are not being simultaneously read
 and written to, or add a mutual exclusion barrier.
