@@ -42,6 +42,8 @@
 
 \section{Introduction}
 
+The is a group assignment with three students per group.
+
 The purpose of this assignment is to implement a numerical algorithm
 on a computer to make the most efficient use of its caches and cores.
 You will find that you will get a large variation in program
@@ -186,8 +188,8 @@ volume, i.e.,
 %
 where the volume is comprised of $N \times N \times N$ voxels.  Note,
 you algorithm must work with \textbf{arbitrary source distributions}.
-You cannot assume symmetry.  For the competition you must use
-\textbf{doubles}.
+You cannot assume symmetry.  For the benchmarking competition you must
+use \textbf{doubles}.
 
 A testing script (\code{test.sh}) has been provided along with some sample
 outputs at several cube sizes. This will automatically compare your output
@@ -256,8 +258,8 @@ Your report will be marked in terms of:
 \item Cache analysis.  This should discuss how your program takes
   advantage of the cache.
 
-\item Profiling analysis.  This should show which parts of your
-  program take the most time.
+% \item Profiling analysis.  This should show which parts of your
+%  program take the most time.
 
 \item Optimisation analysis.  This should discuss the affects of some
   of the compiler optimisations, such as loop unrolling, on your
@@ -266,8 +268,8 @@ Your report will be marked in terms of:
 \item Individual topic.  This should address an aspect of computer
   architecture related to the assignment.  For example, using SIMD
   instructions, using the GPU, comparing two different computers,
-  analysing branch prediction, optimisation, caching etc. in more
-  detail.  The topics must be unique per group.
+  analysing branch prediction, optimisation, profiling, caching
+  etc. in more detail.  The topics must be unique per group.
 \end{itemize}
 %
 
@@ -303,5 +305,15 @@ It must print out the resulting values from the middle slice of the
 cube in space-separated format to five decimal places.  (You can just
 use the command line argument parsing and output formatting code from
 the provided \code{poisson.c} example.)
+
+
+\section{AI}
+
+You are permitted to use generative artificial intelligence (AI) to
+assist you in any way within the bounds of academic integrity. You
+must appropriately acknowledge any use of generative AI in your
+work. Please include a statement of acknowledgment with your work,
+clearly indicating which AI tools were used and how they contribute to
+your assessment.
 
 \end{document}
