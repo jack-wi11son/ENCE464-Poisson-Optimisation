@@ -102,16 +102,18 @@ int main (int argc, char **argv)
     int y = -1;
     int z = -1;
     double amplitude = 1.0;
+    FILE* source_coordinates_file = NULL;
 
     int opt;
 
     // parse the command line arguments
-    while  ( (opt = getopt (argc, argv, "h:n:i:x:y:z:a:t:d:")) != -1)
+    while  ( (opt = getopt (argc, argv, "h:n:i:s:t:d:")) != -1)
     {
         switch(opt)
         {
         case 'h':
-            printf ("Usage: poisson [-n size] [-x source x-poisition] [-y source y-position] [-z source z-position] [-a source amplitude] [-i iterations] [-t threads] [-d] (for debug mode)\n");
+            printf ("Usage: poisson [-n size] [-s source-coordinates-file] [-i iterations] "
+                "[-t threads] [-d] (for debug mode)\n");
             return EXIT_SUCCESS;
         case 'n':
             n = atoi(optarg);
@@ -119,17 +121,8 @@ int main (int argc, char **argv)
         case 'i':
             iterations = atoi(optarg);
             break;
-        case 'x':
-            x = atoi(optarg);
-            break;
-        case 'y':
-            y = atoi(optarg);
-            break;
-        case 'z':
-            z = atoi(optarg);
-            break;
-        case 'a':
-            amplitude = atof(optarg);
+        case 's':
+            source_coordinates_file = fopen(optarg, "r");
             break;
         case 't':
             threads = atoi(optarg);
@@ -138,7 +131,8 @@ int main (int argc, char **argv)
             debug = true;
             break;
         default:
-            fprintf (stderr, "Usage: poisson [-n size] [-x source x-poisition] [-y source y-position] [-z source z-position] [-a source amplitude]  [-i iterations] [-t threads] [-d] (for debug mode)\n");
+            fprintf (stderr, "Usage: poisson [-n size] [-s-source-coordinates-file] [-i iterations] "
+                "[-t threads] [-d] (for debug mode)\n");
             exit (EXIT_FAILURE);
         }
     }
@@ -166,6 +160,7 @@ int main (int argc, char **argv)
     if (z < 0 || z > n-1)
         z = n / 2;
 
+    if (fscanf(source_coordinates_file, "%d,%d,%d,%lf", &x,&y,&z,&amplitude));
     source[(z * n + y) * n + x] = amplitude;
 
     // Calculate the resulting field with mixed boundary conditions
