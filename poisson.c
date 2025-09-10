@@ -94,9 +94,10 @@ double* poisson_mixed (int n, double *source, int iterations, int threads, float
     return curr;
 }
 
-/* CAUTION: The command parsing logic must function as provided 
-* in order to run benchmark testing.
- */
+/**
+ * CAUTION: The command parsing logic below this point must
+ * function as provided in order to run benchmark testing.
+ */ 
 
 void populate_source_distribution_from_file(FILE* file, double* source, int n)
 {
@@ -184,7 +185,6 @@ int main (int argc, char **argv)
 
     if (source_coordinates_file != NULL)
     {
-        // read source file till end of file
         populate_source_distribution_from_file(source_coordinates_file, source, n);
     }
     else
