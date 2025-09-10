@@ -157,23 +157,31 @@ int main (int argc, char **argv)
         return EXIT_FAILURE;
     }
 
-    // Default x,y, z
-    if (x < 0 || x > n-1)
-        x = n / 2;
-    if (y < 0 || y > n-1)
-        y = n / 2;
-    if (z < 0 || z > n-1)
-        z = n / 2;
-
-    // read source file
-    while(!feof(source_coordinates_file))
+    if (source_coordinates_file != NULL)
     {
-        int num_matched = fscanf(source_coordinates_file, "%d,%d,%d,%lf\n", &x,&y,&z,&amplitude);
-        if (num_matched != 4)
+        // read source file till end of file
+        for(int ii = 1; !feof(source_coordinates_file); ii++)
         {
-            fprintf (stderr, "Source coordinates file format incorrect - please check README.\n");
-            return EXIT_FAILURE;
+            int num_matched = fscanf(source_coordinates_file, "%d,%d,%d,%lf\n", &x,&y,&z,&amplitude);
+            if (num_matched != 4) // Check elements are found in this line
+            {
+                fprintf (stderr, "Incorrect format for source coordinates (item %d) - please check README.\n", ii);
+                return EXIT_FAILURE;
+            }
+            if (x < 0 || x > n-1 || y < 0 || y > n-1 || z < 0 || z > n-1) 
+            {
+                fprintf (stderr, "One or more coordinates out of range (item %d).\n", ii);
+                return EXIT_FAILURE;
+            }
+            source[(z * n + y) * n + x] = amplitude;
         }
+    }
+    else
+    {
+        // set default source point at center of cube
+        x = n / 2;
+        y = n / 2;
+        z = n / 2;
         source[(z * n + y) * n + x] = amplitude;
     }
 
