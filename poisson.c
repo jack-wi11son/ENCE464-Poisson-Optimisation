@@ -165,13 +165,17 @@ int main (int argc, char **argv)
     if (z < 0 || z > n-1)
         z = n / 2;
 
-    int num_matched = fscanf(source_coordinates_file, "%d,%d,%d,%lf", &x,&y,&z,&amplitude);
-    if (num_matched != 4)
+    // read source file
+    while(!feof(source_coordinates_file))
     {
-        fprintf (stderr, "Source coordinates file format incorrect - please check README.\n");
-        return EXIT_FAILURE;
+        int num_matched = fscanf(source_coordinates_file, "%d,%d,%d,%lf\n", &x,&y,&z,&amplitude);
+        if (num_matched != 4)
+        {
+            fprintf (stderr, "Source coordinates file format incorrect - please check README.\n");
+            return EXIT_FAILURE;
+        }
+        source[(z * n + y) * n + x] = amplitude;
     }
-    source[(z * n + y) * n + x] = amplitude;
 
     // Calculate the resulting field with mixed boundary conditions
     double *result = poisson_mixed (n, source, iterations, threads, delta);
