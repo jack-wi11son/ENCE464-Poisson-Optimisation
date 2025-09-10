@@ -5,6 +5,11 @@
 #include <string.h>
 #include <unistd.h>
 
+// Default location and amplitude of source point
+#define DEFAULT_X(n) (n/2)
+#define DEFAULT_Y(n) (n/2)
+#define DEFAULT_Z(n) (n/2)
+#define DEFAULT_AMPLITUDE 1.0
 
 /**
  * poisson.c
@@ -89,7 +94,31 @@ double* poisson_mixed (int n, double *source, int iterations, int threads, float
     return curr;
 }
 
+/* CAUTION: The command parsing logic must function as provided 
+* in order to run benchmark testing.
+ */
 
+void populate_source_distribution_from_file(FILE* file, double* source, int n)
+{
+    int x, y, z;
+    double amplitude;
+
+    for(int ii = 1; !feof(file); ii++) // scan till end of file
+    {
+        int num_matched = fscanf(file, "%d,%d,%d,%lf\n", &x,&y,&z,&amplitude);
+        if (num_matched != 4) // Check elements are found in this line
+        {
+            fprintf (stderr, "Incorrect format for source coordinates (item %d) - please check README.\n", ii);
+            exit (EXIT_FAILURE);
+        }
+        if (x < 0 || x > n-1 || y < 0 || y > n-1 || z < 0 || z > n-1) 
+        {
+            fprintf (stderr, "One or more coordinates out of range (item %d).\n", ii);
+            exit (EXIT_FAILURE);
+        }
+        source[(z * n + y) * n + x] = amplitude;
+    }
+}
 
 int main (int argc, char **argv)
 {
@@ -98,10 +127,6 @@ int main (int argc, char **argv)
     int n = 5;
     int threads = 1;
     float delta = 1;
-    int x = -1;
-    int y = -1;
-    int z = -1;
-    double amplitude = 1.0;
     FILE* source_coordinates_file = NULL;
 
     int opt;
@@ -160,29 +185,12 @@ int main (int argc, char **argv)
     if (source_coordinates_file != NULL)
     {
         // read source file till end of file
-        for(int ii = 1; !feof(source_coordinates_file); ii++)
-        {
-            int num_matched = fscanf(source_coordinates_file, "%d,%d,%d,%lf\n", &x,&y,&z,&amplitude);
-            if (num_matched != 4) // Check elements are found in this line
-            {
-                fprintf (stderr, "Incorrect format for source coordinates (item %d) - please check README.\n", ii);
-                return EXIT_FAILURE;
-            }
-            if (x < 0 || x > n-1 || y < 0 || y > n-1 || z < 0 || z > n-1) 
-            {
-                fprintf (stderr, "One or more coordinates out of range (item %d).\n", ii);
-                return EXIT_FAILURE;
-            }
-            source[(z * n + y) * n + x] = amplitude;
-        }
+        populate_source_distribution_from_file(source_coordinates_file, source, n);
     }
     else
     {
         // set default source point at center of cube
-        x = n / 2;
-        y = n / 2;
-        z = n / 2;
-        source[(z * n + y) * n + x] = amplitude;
+        source[(DEFAULT_Z(n) * n + DEFAULT_Y(n)) * n + DEFAULT_X(n)] = DEFAULT_AMPLITUDE;
     }
 
     // Calculate the resulting field with mixed boundary conditions
