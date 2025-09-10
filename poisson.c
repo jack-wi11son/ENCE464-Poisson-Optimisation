@@ -11,12 +11,6 @@
  * will likely need to allocate more memory, add threading support, account for
  * cache locality, etc...
  *
- * BUILDING:
- * gcc -o poisson poisson.c -lpthread
- *
- * [note: linking pthread isn't strictly needed until you add your
- *        multithreading code]
- *
  * TODO:
  * 1 - Read through this example, understand what it does and what it gives you
  *     to work with.
@@ -32,8 +26,7 @@
  */
 
 /**
- * @brief Solve Poissons equation for a given cube with Dirichlet boundary
- * conditions on all sides.
+ * @brief Solve Poissons equation for a given cube with mixed boundary conditions.
  *
  * @param n             The edge length of the cube. n^3 number of elements.
  * @param source        Pointer to the source term cube, a.k.a. forcing function.

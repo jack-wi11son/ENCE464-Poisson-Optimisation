@@ -70,7 +70,7 @@ int main (int argc, char **argv)
     if (n % 2 == 0)
     {
         fprintf (stderr, "Error: n should be an odd number!\n");
-        return EXIT_FAILURE;
+        exit (EXIT_FAILURE);
     }
 
     // Create the source cube
@@ -78,7 +78,7 @@ int main (int argc, char **argv)
     if (source == NULL)
     {
         fprintf (stderr, "Error: failed to allocated source cube (n=%i)\n", n);
-        return EXIT_FAILURE;
+        exit (EXIT_FAILURE);
     }
     populate_source_cube(source, source_coordinates_file, n);
 
