@@ -5,7 +5,12 @@ all: poisson
 # -pthread configures threading
 CFLAGS = -g -Wall -pthread
 
-poisson: poisson.c
+poisson: main.o poisson.o
+	$(CC) $(CFLAGS) $^ -o $@
+
+poisson.o: poisson.c
+
+main.o: main.c
 
 .PHONY: disassembly
 disassembly: poisson.s
