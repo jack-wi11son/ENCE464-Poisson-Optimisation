@@ -123,6 +123,11 @@ int main (int argc, char **argv)
             break;
         case 's':
             source_coordinates_file = fopen(optarg, "r");
+            if (source_coordinates_file == NULL)
+            {
+                fprintf (stderr, "Could not open source coordinate file or file does not exist.\n");
+                exit (EXIT_FAILURE);
+            }
             break;
         case 't':
             threads = atoi(optarg);
@@ -160,7 +165,12 @@ int main (int argc, char **argv)
     if (z < 0 || z > n-1)
         z = n / 2;
 
-    if (fscanf(source_coordinates_file, "%d,%d,%d,%lf", &x,&y,&z,&amplitude));
+    int num_matched = fscanf(source_coordinates_file, "%d,%d,%d,%lf", &x,&y,&z,&amplitude);
+    if (num_matched != 4)
+    {
+        fprintf (stderr, "Source coordinates file format incorrect - please check README.\n");
+        return EXIT_FAILURE;
+    }
     source[(z * n + y) * n + x] = amplitude;
 
     // Calculate the resulting field with mixed boundary conditions
