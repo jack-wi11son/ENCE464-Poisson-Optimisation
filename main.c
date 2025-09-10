@@ -16,11 +16,19 @@
 #define DEFAULT_Z(n) (n/2)
 #define DEFAULT_AMPLITUDE 1.0
 
-void populate_source_distribution_from_file(FILE* file, double* source, int n)
+void populate_source_distribution(double* source, FILE* file, int n)
 {
     int x, y, z;
     double amplitude;
 
+    // If no file was provided, set default source point at center of cube.
+    if(file == NULL)
+    {
+        source[(DEFAULT_Z(n) * n + DEFAULT_Y(n)) * n + DEFAULT_X(n)] = DEFAULT_AMPLITUDE;
+        return;
+    }
+
+    // Otherwise, populate from list of coordinates in file.
     for(int ii = 1; !feof(file); ii++) // scan till end of file
     {
         int num_matched = fscanf(file, "%d,%d,%d,%lf\n", &x,&y,&z,&amplitude);
@@ -93,23 +101,14 @@ int main (int argc, char **argv)
         return EXIT_FAILURE;
     }
 
-    // Create a source term with a single point in the centre
+    // Create the source cube
     double *source = (double*)calloc (n * n * n, sizeof (double));
     if (source == NULL)
     {
-        fprintf (stderr, "Error: failed to allocated source term (n=%i)\n", n);
+        fprintf (stderr, "Error: failed to allocated source cube (n=%i)\n", n);
         return EXIT_FAILURE;
     }
-
-    if (source_coordinates_file != NULL)
-    {
-        populate_source_distribution_from_file(source_coordinates_file, source, n);
-    }
-    else
-    {
-        // set default source point at center of cube
-        source[(DEFAULT_Z(n) * n + DEFAULT_Y(n)) * n + DEFAULT_X(n)] = DEFAULT_AMPLITUDE;
-    }
+    populate_source_distribution(source, source_coordinates_file, n);
 
     // Calculate the resulting field
     double *result = run_poisson (n, source, iterations, threads, delta, debug);
