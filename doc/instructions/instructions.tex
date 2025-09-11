@@ -161,13 +161,15 @@ cores.
 
 A good starting point is provided with \code{poisson.c}. You should
 modify this to solve the assignment.  Instructions on building it are
-in the source code.  Some suggested reading is located in the
+in the repository README.  Some suggested reading is located in the
 \emph{docs/} folder regarding compiler optimisations, multithreading,
 and profiling.
 
 Code templates can be found at
-\url{https://eng-git.canterbury.ac.nz/mph/ence464-assignment-2025}. We
-recommend writing your solutions in a Linux-like environment. This
+\url{https://eng-git.canterbury.ac.nz/mph/ence464-assignment-2025}. 
+A fork of this repository will be given to you before your first lab.
+
+We recommend writing your solutions in a Linux-like environment. This
 means any Linux distribution, MacOS with Homebrew, or Windows with
 WSL. Your mileage may vary with the profiling tools in anything other
 than Linux.
@@ -186,17 +188,18 @@ volume, i.e.,
   \end{array}\right.,
 \end{equation}
 %
-where the volume is comprised of $N \times N \times N$ voxels.  Note,
-you algorithm must work with \textbf{arbitrary source distributions}.
-You cannot assume symmetry.  For the benchmarking competition you must
-use \textbf{doubles}.
+where the volume is comprised of $N \times N \times N$ voxels.  
+
+You can also test it with an arbitrary source distribution described
+by a set of coordinates in a text file. Instructions for the required
+format can be found in the repository README.
 
 A testing script (\code{test.sh}) has been provided along with some sample
-outputs at several cube sizes. This will automatically compare your output
-against a reference implementation.
+outputs at several cube sizes and variable distributions. This will 
+automatically compare your output against a reference implementation.
 
 Once a correct solution has been implemented, rename
-\code{gitlab-ci.yml} to \code{.gitlab-ci.yml} to enable continuous
+\code{gitlab-ci.yml} to \code{.gitlab-ci.yml} to enable gitlab continuous
 integration. The pipeline will run your code against the reference
 solutions to confirm the correctness of your algorithm. Please do not
 attempt to use this for performance testing.
@@ -276,8 +279,8 @@ Your report will be marked in terms of:
 Five bonus marks will be awarded to any group who can beat our (not
 very good) program when running on a pre-specified ESL lab computer
 and give the correct results.  We will reveal the computer a week
-before the benchmarking trials.  Your program must use doubles for the
-calculation.
+before the benchmarking trials.  Refer to Section \ref{code} for 
+more details.
 
 Your report should present the statistics for the time your program
 takes to run for the following problem sizes: $N=101, 201, 301, 401,
@@ -289,22 +292,29 @@ Your analyses should be backed up with experimental evidence, such as
 the output from profiling tools.
 
 
-\section{Code}
+\section{Code} \label{code}
 
 We require you to use git for version control.  We will look at your
 code if we suspect plagiarism.
 
 Your fastest implementation must be an executable named \code{poisson}
 that is built by running \code{make} at the command line.  For testing
-purposes, it must accept two command line flags:
+purposes, it must accept the following command line flags:
 \begin{itemize}
-  \item \code{-i}: the number of iterations
   \item \code{-n}: the edge length of the cube.
+  \item \code{-i}: the number of iterations
+  \item \code{-s}: the path/name of the file containing coordinates 
+  for the source distribution. Your program should default to a source
+  point with an amplitude of 1.0 at the center of the cube if this argument 
+  is not provided.
+  \item \code{-t}: the number of threads to run. Your program should default 
+  to the optimal number of threads when this argument is not provided.
 \end{itemize}
-It must print out the resulting values from the middle slice of the
+Your program must print out the resulting values from the middle slice of the
 cube in space-separated format to five decimal places.  (You can just
 use the command line argument parsing and output formatting code from
-the provided \code{poisson.c} example.)
+the provided \code{main.c} example). For the benchmarking competition you must
+use \textbf{doubles}.
 
 
 \section{AI}
