@@ -14,21 +14,24 @@ Contents
 Building
 --------
 
-Run `make`.
-Feel free to modify the makefile as needed.
-
+Run `make` to build the poisson executable. Feel free to enhance the
+makefile as needed, but the `poisson` must always be built through 
+`make` .
 
 Running
 --------
 
-Run the exutible like so: `./poisson`
+Run the executable like so: `./poisson`
 
 The following arguments are accepted:
 * `-n`: the edge length of the cube.
 * `-i`: the number of iterations.
-* `-s`: the path/name of the file containing the source distribution coordinates.
-* `-t`: the number of threads to run. Once you develop your program, the default
-number of threads (in the absence of this argument) the most optimal.
+* `-s`: the path/name of the file containing the source distribution
+coordinates.
+* `-t`: the number of threads to run. Once you develop your program, the
+default
+number of threads (in the absence of this argument) should be the most
+optimal.
 
 It also accepts the debug flag `-d` for verbose logging.
 
