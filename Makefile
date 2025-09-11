@@ -4,8 +4,13 @@ all: poisson
 # -Wall enables all warnings
 # -pthread configures threading
 CFLAGS = -g -Wall -pthread
+LDFLAGS = -pthread
 
-poisson: poisson.c
+poisson: main.o poisson.o
+
+poisson.o: poisson.c
+
+main.o: main.c
 
 .PHONY: disassembly
 disassembly: poisson.s

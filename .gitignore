@@ -5,6 +5,7 @@ threads
 *.aux
 *.log
 *.out
+*.o
 cachegrind.out.*
 
 _minted-*/
