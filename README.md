@@ -15,7 +15,7 @@ Building
 --------
 
 Run `make` to build the poisson executable. Feel free to enhance the
-makefile as needed, but the `poisson` must always be built through 
+makefile as needed, but the `poisson` executable must always be built through 
 `make` .
 
 Running
@@ -59,7 +59,7 @@ the cube.
 Testing
 -------
 
-Run `make test`
+Run `make test`.
 
 It will automatically run your solution for different cube sizes and compare the
 output against some correct reference files. **Do not edit these reference
