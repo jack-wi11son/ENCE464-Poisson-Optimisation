@@ -1,12 +1,10 @@
 Flat profile:
 
 Each sample counts as 0.01 seconds.
- no time accumulated
-
   %   cumulative   self              self     total           
- time   seconds   seconds    calls  Ts/call  Ts/call  name    
-  0.00      0.00     0.00        1     0.00     0.00  populate_source_cube
-  0.00      0.00     0.00        1     0.00     0.00  run_poisson
+ time   seconds   seconds    calls  ms/call  ms/call  name    
+100.00      0.30     0.30        1   300.00   300.00  run_poisson
+  0.00      0.30     0.00        1     0.00     0.00  populate_source_cube
 
  %         the percentage of the total running time of the
 time       program used by this function.
@@ -44,14 +42,19 @@ notice and this notice are preserved.
 		     Call graph (explanation follows)
 
 
-granularity: each sample hit covers 4 byte(s) no time propagated
+granularity: each sample hit covers 4 byte(s) for 3.33% of 0.30 seconds
 
 index % time    self  children    called     name
-                0.00    0.00       1/1           main [8]
-[1]      0.0    0.00    0.00       1         populate_source_cube [1]
+                0.30    0.00       1/1           main [2]
+[1]    100.0    0.30    0.00       1         run_poisson [1]
 -----------------------------------------------
-                0.00    0.00       1/1           main [8]
-[2]      0.0    0.00    0.00       1         run_poisson [2]
+                                                 <spontaneous>
+[2]    100.0    0.00    0.30                 main [2]
+                0.30    0.00       1/1           run_poisson [1]
+                0.00    0.00       1/1           populate_source_cube [3]
+-----------------------------------------------
+                0.00    0.00       1/1           main [2]
+[3]      0.0    0.00    0.00       1         populate_source_cube [3]
 -----------------------------------------------
 
  This table describes the call tree of the program, and was sorted by
@@ -144,4 +147,4 @@ notice and this notice are preserved.
 
 Index by function name
 
-   [1] populate_source_cube (main.c) [2] run_poisson
+   [3] populate_source_cube (main.c) [1] run_poisson

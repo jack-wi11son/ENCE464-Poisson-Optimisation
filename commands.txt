@@ -1,0 +1,2 @@
+cd for windows wsl jacks PC
+cd /mnt/c/Users/Windows/Documents/ENCE464/Group25

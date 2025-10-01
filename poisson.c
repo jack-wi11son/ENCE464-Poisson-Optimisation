@@ -61,6 +61,53 @@ double* run_poisson (int n, double *source, int iterations, int threads, float d
 
     // TODO: solve Poisson's equation for the given inputs
 
+    double delta2 = delta * delta;
+
+    // Main Jacobi loop
+    for (int it = 0; it < iterations; it++)
+    {
+        // Update interior voxels using Jacobi relaxation
+        for (int k = 1; k < n-1; k++) {
+            for (int j = 1; j < n-1; j++) {
+                for (int i = 1; i < n-1; i++) {
+                    int idx = (k * n + j) * n + i;
+                    next[idx] = (1.0/6.0) * (
+                        curr[idx+1] + curr[idx-1] +
+                        curr[idx+n] + curr[idx-n] +
+                        curr[idx + n*n] + curr[idx - n*n]
+                        - (delta2 * source[idx])
+                    );
+                }
+            }
+        }
+
+        // --- Apply boundary conditions ---
+        // Dirichlet: fixed potentials
+        for (int j = 0; j < n; j++) {
+            for (int k = 0; k < n; k++) {
+                next[(k*n + j)*n + 0]     = -2.0;  // i = 0
+                next[(k*n + j)*n + n-1]  =  1.0;  // i = n-1
+            }
+        }
+
+        // Neumann: copy inside neighbor
+        for (int i = 0; i < n; i++) {
+            for (int k = 0; k < n; k++) {
+                next[(k*n + 0)*n + i]     = next[(k*n + 1)*n + i];     // j=0
+                next[(k*n + (n-1))*n + i] = next[(k*n + (n-2))*n + i]; // j=n-1
+            }
+            for (int j = 0; j < n; j++) {
+                next[(0*n + j)*n + i]     = next[(1*n + j)*n + i];     // k=0
+                next[((n-1)*n + j)*n + i] = next[((n-2)*n + j)*n + i]; // k=n-1
+            }
+        }
+
+        // Swap buffers
+        double *tmp = curr;
+        curr = next;
+        next = tmp;
+    }
+
     // Free one of the buffers and return the correct answer in the other.
     // The caller is now responsible for free'ing the returned pointer.
     free (next);
