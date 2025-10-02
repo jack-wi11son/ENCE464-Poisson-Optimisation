@@ -106,61 +106,12 @@ double* run_poisson (int n, double *source, int iterations, int threads, float d
                 next[(k*n + j)*n + n-1]  =  1.0;  // i = n-1
             }
         }
-    for (int it = 0; it < iterations; it++)
-    {
-        // Ensure curr contains Dirichlet i-boundaries so reads are valid
-        for (int j = 0; j < n; j++) {
-            for (int k = 0; k < n; k++) {
-                curr[(k*n + j)*n + 0]    = -2.0; // i = 0
-                curr[(k*n + j)*n + n-1] =  1.0; // i = n-1
-            }
-        }
-
-        // Update all non-Dirichlet nodes (i in 1..n-2), handling Neumann by mirroring
-        for (int k = 0; k < n; k++) {
-            for (int j = 0; j < n; j++) {
-                for (int i = 1; i < n-1; i++) {
-                    int idx = (k * n + j) * n + i;
-
-                    double v_ip = curr[idx + 1];   // i+1 safe (i <= n-2)
-                    double v_im = curr[idx - 1];   // i-1 safe (i >= 1)
-
-                    // For j-neighbors: mirror when out of range
-                    double v_jp = (j + 1 < n) ? curr[idx + n] : curr[idx - n];
-                    double v_jm = (j - 1 >= 0) ? curr[idx - n] : curr[idx + n];
-
-                    // For k-neighbors: mirror when out of range
-                    double v_kp = (k + 1 < n) ? curr[idx + n*n] : curr[idx - n*n];
-                    double v_km = (k - 1 >= 0) ? curr[idx - n*n] : curr[idx + n*n];
-
-                    next[idx] = (1.0 / 6.0) * (
-                        v_ip + v_im + v_jp + v_jm + v_kp + v_km
-                        - (delta2 * source[idx])
-                    );
-                }
-            }
-        }
-
-        // Re-apply Dirichlet to next (keep fixed potentials)
-        for (int j = 0; j < n; j++) {
-            for (int k = 0; k < n; k++) {
-                next[(k*n + j)*n + 0]     = -2.0;  // i = 0
-                next[(k*n + j)*n + n-1]  =  1.0;  // i = n-1
-            }
-        }
 
         // Swap buffers
         double *tmp = curr;
         curr = next;
         next = tmp;
     }
-        // Swap buffers
-        double *tmp = curr;
-        curr = next;
-        next = tmp;
-    }
-
-
 
 
     // Free one of the buffers and return the correct answer in the other.
