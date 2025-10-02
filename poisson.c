@@ -66,39 +66,86 @@ double* run_poisson (int n, double *source, int iterations, int threads, float d
     // Main Jacobi loop
     for (int it = 0; it < iterations; it++)
     {
-        // Update interior voxels using Jacobi relaxation
-        for (int k = 1; k < n-1; k++) {
-            for (int j = 1; j < n-1; j++) {
+        // Ensure curr contains Dirichlet i-boundaries so reads are valid
+        for (int j = 0; j < n; j++) {
+            for (int k = 0; k < n; k++) {
+                curr[(k*n + j)*n + 0]    = -2.0; // i = 0
+                curr[(k*n + j)*n + n-1] =  1.0; // i = n-1
+            }
+        }
+
+        // Update all non-Dirichlet nodes (i in 1..n-2), handling Neumann by mirroring
+        for (int k = 0; k < n; k++) {
+            for (int j = 0; j < n; j++) {
                 for (int i = 1; i < n-1; i++) {
                     int idx = (k * n + j) * n + i;
-                    next[idx] = (1.0/6.0) * (
-                        curr[idx+1] + curr[idx-1] +
-                        curr[idx+n] + curr[idx-n] +
-                        curr[idx + n*n] + curr[idx - n*n]
+
+                    double v_ip = curr[idx + 1];   // i+1 safe (i <= n-2)
+                    double v_im = curr[idx - 1];   // i-1 safe (i >= 1)
+
+                    // For j-neighbors: mirror when out of range
+                    double v_jp = (j + 1 < n) ? curr[idx + n] : curr[idx - n];
+                    double v_jm = (j - 1 >= 0) ? curr[idx - n] : curr[idx + n];
+
+                    // For k-neighbors: mirror when out of range
+                    double v_kp = (k + 1 < n) ? curr[idx + n*n] : curr[idx - n*n];
+                    double v_km = (k - 1 >= 0) ? curr[idx - n*n] : curr[idx + n*n];
+
+                    next[idx] = (1.0 / 6.0) * (
+                        v_ip + v_im + v_jp + v_jm + v_kp + v_km
                         - (delta2 * source[idx])
                     );
                 }
             }
         }
 
-        // --- Apply boundary conditions ---
-        // Dirichlet: fixed potentials
+        // Re-apply Dirichlet to next (keep fixed potentials)
         for (int j = 0; j < n; j++) {
             for (int k = 0; k < n; k++) {
                 next[(k*n + j)*n + 0]     = -2.0;  // i = 0
                 next[(k*n + j)*n + n-1]  =  1.0;  // i = n-1
             }
         }
-
-        // Neumann: copy inside neighbor
-        for (int i = 0; i < n; i++) {
+    for (int it = 0; it < iterations; it++)
+    {
+        // Ensure curr contains Dirichlet i-boundaries so reads are valid
+        for (int j = 0; j < n; j++) {
             for (int k = 0; k < n; k++) {
-                next[(k*n + 0)*n + i]     = next[(k*n + 1)*n + i];     // j=0
-                next[(k*n + (n-1))*n + i] = next[(k*n + (n-2))*n + i]; // j=n-1
+                curr[(k*n + j)*n + 0]    = -2.0; // i = 0
+                curr[(k*n + j)*n + n-1] =  1.0; // i = n-1
             }
+        }
+
+        // Update all non-Dirichlet nodes (i in 1..n-2), handling Neumann by mirroring
+        for (int k = 0; k < n; k++) {
             for (int j = 0; j < n; j++) {
-                next[(0*n + j)*n + i]     = next[(1*n + j)*n + i];     // k=0
-                next[((n-1)*n + j)*n + i] = next[((n-2)*n + j)*n + i]; // k=n-1
+                for (int i = 1; i < n-1; i++) {
+                    int idx = (k * n + j) * n + i;
+
+                    double v_ip = curr[idx + 1];   // i+1 safe (i <= n-2)
+                    double v_im = curr[idx - 1];   // i-1 safe (i >= 1)
+
+                    // For j-neighbors: mirror when out of range
+                    double v_jp = (j + 1 < n) ? curr[idx + n] : curr[idx - n];
+                    double v_jm = (j - 1 >= 0) ? curr[idx - n] : curr[idx + n];
+
+                    // For k-neighbors: mirror when out of range
+                    double v_kp = (k + 1 < n) ? curr[idx + n*n] : curr[idx - n*n];
+                    double v_km = (k - 1 >= 0) ? curr[idx - n*n] : curr[idx + n*n];
+
+                    next[idx] = (1.0 / 6.0) * (
+                        v_ip + v_im + v_jp + v_jm + v_kp + v_km
+                        - (delta2 * source[idx])
+                    );
+                }
+            }
+        }
+
+        // Re-apply Dirichlet to next (keep fixed potentials)
+        for (int j = 0; j < n; j++) {
+            for (int k = 0; k < n; k++) {
+                next[(k*n + j)*n + 0]     = -2.0;  // i = 0
+                next[(k*n + j)*n + n-1]  =  1.0;  // i = n-1
             }
         }
 
@@ -107,6 +154,14 @@ double* run_poisson (int n, double *source, int iterations, int threads, float d
         curr = next;
         next = tmp;
     }
+        // Swap buffers
+        double *tmp = curr;
+        curr = next;
+        next = tmp;
+    }
+
+
+
 
     // Free one of the buffers and return the correct answer in the other.
     // The caller is now responsible for free'ing the returned pointer.
