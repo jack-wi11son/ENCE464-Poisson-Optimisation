@@ -76,24 +76,33 @@ double* run_poisson (int n, double *source, int iterations, int threads, float d
 
         // Update all non-Dirichlet nodes (i in 1..n-2), handling Neumann by mirroring
         for (int k = 0; k < n; k++) {
+            int kn = k * n * n;
+
+            /* layer base for k+1 and k-1 (mirrored at boundaries) */
+            int kp_layer = (k < n - 1) ? (k + 1) * n * n : (k - 1) * n * n;
+            int km_layer = (k > 0)     ? (k - 1) * n * n : (k + 1) * n * n;
+
             for (int j = 0; j < n; j++) {
-                for (int i = 1; i < n-1; i++) {
-                    int idx = (k * n + j) * n + i;
+                int base = kn + j * n;             // base index for (k,j,i=0)
+                int jp_base = (j < n - 1) ? base + n : base - n; // (k, j+1) or mirror
+                int jm_base = (j > 0)     ? base - n : base + n; // (k, j-1) or mirror
 
-                    double v_ip = curr[idx + 1];   // i+1 safe (i <= n-2)
-                    double v_im = curr[idx - 1];   // i-1 safe (i >= 1)
+                /* IMPORTANT: add j*n to layer bases to get the correct row in the neighbour layer */
+                int kp_base = kp_layer + j * n;    // base for (k+1, j, i=0) or mirrored
+                int km_base = km_layer + j * n;    // base for (k-1, j, i=0) or mirrored
 
-                    // For j-neighbors: mirror when out of range
-                    double v_jp = (j + 1 < n) ? curr[idx + n] : curr[idx - n];
-                    double v_jm = (j - 1 >= 0) ? curr[idx - n] : curr[idx + n];
-
-                    // For k-neighbors: mirror when out of range
-                    double v_kp = (k + 1 < n) ? curr[idx + n*n] : curr[idx - n*n];
-                    double v_km = (k - 1 >= 0) ? curr[idx - n*n] : curr[idx + n*n];
-
-                    next[idx] = (1.0 / 6.0) * (
-                        v_ip + v_im + v_jp + v_jm + v_kp + v_km
-                        - (delta2 * source[idx])
+                double *curr_row = curr + base;
+                double *curr_jp = curr + jp_base;
+                double *curr_jm = curr + jm_base;
+                double *curr_kp = curr + kp_base;
+                double *curr_km = curr + km_base;
+                double *next_row = next + base;
+                for (int i = 1; i < n-1; ++i) {
+                    next_row[i] = (1.0/6.0) * (
+                        curr_row[i+1] + curr_row[i-1] +
+                        curr_jp[i] + curr_jm[i] +
+                        curr_kp[i] + curr_km[i] -
+                        delta2 * source[base + i]
                     );
                 }
             }
