@@ -25,10 +25,10 @@ test: poisson
 
 .PHONY: clean
 clean:
-	rm -f poisson *.o *.s
+	rm -f poisson *.o *.s gmon.out 
 
 .PHONY: run
 run: clean all
 	./test.sh
-	./poisson -n 101 -i 1000 > /dev/null
+	./poisson -n 101 -i 1000 -t 10
 	gprof poisson gmon.out > profile.txt

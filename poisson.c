@@ -2,6 +2,8 @@
 #include <stdlib.h>
 #include <stdio.h>
 
+#include <pthread.h>
+
 /**
  * poisson.c
  * Implementation of a Poisson solver.
@@ -25,6 +27,93 @@
  * multithreading (see also threads.c which is reference by the lab notes).
  */
 
+// Thread struct
+typedef struct {
+    int id;
+    int n;
+    int iterations;
+    double **curr;
+    double **next;
+    double *source;
+    double delta2;
+    int k_start;
+    int k_end;
+    pthread_barrier_t *barrier;
+} ThreadArgs;
+
+// Thread worker function
+void* worker(void* arg) {
+    ThreadArgs* a = (ThreadArgs*)arg;
+    for (int it = 0; it < a->iterations; it++) {
+
+        // Read current pointers for this iteration
+        double *curr = *(a->curr);
+        double *next = *(a->next);
+
+        // Ensure curr contains Dirichlet i-boundaries so reads are valid
+        for (int j = 0; j < a->n; j++) {
+            for (int k = a->k_start; k < a->k_end; k++) {
+                curr[(k*a->n + j)*a->n + 0]    = -2.0; // i = 0
+                curr[(k*a->n + j)*a->n + a->n-1] =  1.0; // i = n-1
+            }
+        }
+
+        // Update all non-Dirichlet nodes (i in 1..n-2), handling Neumann by mirroring
+        for (int k = a->k_start; k < a->k_end; k++) {
+            int kn = k * a->n * a->n;
+
+            /* layer base for k+1 and k-1 (mirrored at boundaries) */
+            int kp_layer = (k < a->n - 1) ? (k + 1) * a->n * a->n : (k - 1) * a->n * a->n;
+            int km_layer = (k > 0)     ? (k - 1) * a->n * a->n : (k + 1) * a->n * a->n;
+
+            for (int j = 0; j < a->n; j++) {
+                int base = kn + j * a->n;             // base index for (k,j,i=0)
+                int jp_base = (j < a->n - 1) ? base + a->n : base - a->n; // (k, j+1) or mirror
+                int jm_base = (j > 0)     ? base - a->n : base + a->n; // (k, j-1) or mirror
+
+                /* IMPORTANT: add j*n to layer bases to get the correct row in the neighbour layer */
+                int kp_base = kp_layer + j * a->n;    // base for (k+1, j, i=0) or mirrored
+                int km_base = km_layer + j * a->n;    // base for (k-1, j, i=0) or mirrored
+
+                double *curr_row = curr + base;
+                double *curr_jp = curr + jp_base;
+                double *curr_jm = curr + jm_base;
+                double *curr_kp = curr + kp_base;
+                double *curr_km = curr + km_base;
+                double *next_row = next + base;
+                for (int i = 1; i < a->n-1; ++i) {
+                    next_row[i] = (1.0/6.0) * (
+                        curr_row[i+1] + curr_row[i-1] +
+                        curr_jp[i] + curr_jm[i] +
+                        curr_kp[i] + curr_km[i] -
+                        a->delta2 * a->source[base + i]
+                    );
+                }
+            }
+        }
+
+        // Re-apply Dirichlet to next (keep fixed potentials)
+        for (int j = 0; j < a->n; j++) {
+            for (int k = a->k_start; k < a->k_end; k++) {
+                next[(k*a->n + j)*a->n + 0]     = -2.0;  // i = 0
+                next[(k*a->n + j)*a->n + a->n-1]  =  1.0;  // i = n-1
+            }
+        }
+
+        pthread_barrier_wait(a->barrier);
+
+        // swap only once per iteration — let thread 0 do it
+        if (a->id == 0) {
+            double *tmp = *(a->curr);
+            *(a->curr) = *(a->next);
+            *(a->next) = tmp;
+        }
+
+        pthread_barrier_wait(a->barrier);
+    }
+    return NULL;
+}
+
 /**
  * @brief Solve Poissons equation for a given cube with mixed boundary conditions.
  *
@@ -36,8 +125,15 @@
  * @param debug         Set to true when operating in debug mode to enable verbose logging.
  * @return double*      Solution to Poissons equation.  Caller must free.
  */
-double* run_poisson (int n, double *source, int iterations, int threads, float delta, bool debug)
+double* run_poisson (int n, double *source, int iterations, int num_threads, float delta, bool debug)
 {
+    /* Prepare threading */
+    pthread_t *threads = malloc(sizeof(pthread_t) * num_threads);
+    ThreadArgs *args = malloc(sizeof(ThreadArgs) * num_threads);
+    pthread_barrier_t barrier;
+    pthread_barrier_init(&barrier, NULL, (unsigned)num_threads);
+    
+
     if (debug)
     {
         printf ("Starting solver with:\n"
@@ -45,12 +141,12 @@ double* run_poisson (int n, double *source, int iterations, int threads, float d
                "iterations = %i\n"
                "threads = %i\n"
                "delta = %f\n",
-               n, iterations, threads, delta);
+               n, iterations, num_threads, delta);
     }
 
     // Allocate some buffers to calculate the solution in
-    double *curr = (double*)calloc (n * n * n, sizeof (double));
-    double *next = (double*)calloc (n * n * n, sizeof (double));
+    double *curr = (double*)calloc(n * n * n, sizeof(double));
+    double *next = (double*)calloc(n * n * n, sizeof(double));
 
     // Ensure we haven't run out of memory
     if (curr == NULL || next == NULL)
@@ -63,65 +159,46 @@ double* run_poisson (int n, double *source, int iterations, int threads, float d
 
     double delta2 = delta * delta;
 
-    // Main Jacobi loop
-    for (int it = 0; it < iterations; it++)
+    // Deligate work to threads
+    for (int i = 0; i < num_threads; i++)
     {
-        // Ensure curr contains Dirichlet i-boundaries so reads are valid
-        for (int j = 0; j < n; j++) {
-            for (int k = 0; k < n; k++) {
-                curr[(k*n + j)*n + 0]    = -2.0; // i = 0
-                curr[(k*n + j)*n + n-1] =  1.0; // i = n-1
-            }
+        // Fill in the arguments to the worker
+        args[i].id = i;
+        args[i].n = n;
+        args[i].iterations = iterations;
+        args[i].curr = &curr;
+        args[i].next = &next;
+        args[i].source = source;
+        args[i].delta2 = delta2;
+        args[i].barrier = &barrier;
+
+        // Divide k dimension evenly
+        args[i].k_start = (n * i) / num_threads;
+        args[i].k_end   = (n * (i + 1)) / num_threads;
+
+        // Create the worker thread
+        if (pthread_create (&threads[i], NULL, &worker, &args[i]) != 0)
+        {
+            fprintf (stderr, "Error creating worker thread! #%i\n", i);
+            // Cleanup
+            for (int j = 0; j < i; ++j) pthread_join(threads[j], NULL);
+            pthread_barrier_destroy(&barrier);
+            free(threads); free(args);
+            free(curr); free(next);
+            exit (EXIT_FAILURE);
         }
-
-        // Update all non-Dirichlet nodes (i in 1..n-2), handling Neumann by mirroring
-        for (int k = 0; k < n; k++) {
-            int kn = k * n * n;
-
-            /* layer base for k+1 and k-1 (mirrored at boundaries) */
-            int kp_layer = (k < n - 1) ? (k + 1) * n * n : (k - 1) * n * n;
-            int km_layer = (k > 0)     ? (k - 1) * n * n : (k + 1) * n * n;
-
-            for (int j = 0; j < n; j++) {
-                int base = kn + j * n;             // base index for (k,j,i=0)
-                int jp_base = (j < n - 1) ? base + n : base - n; // (k, j+1) or mirror
-                int jm_base = (j > 0)     ? base - n : base + n; // (k, j-1) or mirror
-
-                /* IMPORTANT: add j*n to layer bases to get the correct row in the neighbour layer */
-                int kp_base = kp_layer + j * n;    // base for (k+1, j, i=0) or mirrored
-                int km_base = km_layer + j * n;    // base for (k-1, j, i=0) or mirrored
-
-                double *curr_row = curr + base;
-                double *curr_jp = curr + jp_base;
-                double *curr_jm = curr + jm_base;
-                double *curr_kp = curr + kp_base;
-                double *curr_km = curr + km_base;
-                double *next_row = next + base;
-                for (int i = 1; i < n-1; ++i) {
-                    next_row[i] = (1.0/6.0) * (
-                        curr_row[i+1] + curr_row[i-1] +
-                        curr_jp[i] + curr_jm[i] +
-                        curr_kp[i] + curr_km[i] -
-                        delta2 * source[base + i]
-                    );
-                }
-            }
-        }
-
-        // Re-apply Dirichlet to next (keep fixed potentials)
-        for (int j = 0; j < n; j++) {
-            for (int k = 0; k < n; k++) {
-                next[(k*n + j)*n + 0]     = -2.0;  // i = 0
-                next[(k*n + j)*n + n-1]  =  1.0;  // i = n-1
-            }
-        }
-
-        // Swap buffers
-        double *tmp = curr;
-        curr = next;
-        next = tmp;
+    
     }
 
+    // Wait for threads to finish
+    for (int i = 0; i < num_threads; i++) {
+        pthread_join(threads[i], NULL);
+    }
+
+    // Cleanup
+    pthread_barrier_destroy(&barrier);
+    free(threads);
+    free(args);
 
     // Free one of the buffers and return the correct answer in the other.
     // The caller is now responsible for free'ing the returned pointer.
