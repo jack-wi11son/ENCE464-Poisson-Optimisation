@@ -1,0 +1,145 @@
+Size(n)		Iter	Threads	Total Time(s)
+	101		100		1		.300915538
+
+100.00 0.28 worker
+0.00 0.00 populate_source_cube
+0.00 0.00 run_poisson
+
+	101		100		2		.157950057
+
+100.00 0.23 worker
+0.00 0.00 populate_source_cube
+0.00 0.00 run_poisson
+
+	101		100		4		.086427992
+
+100.00 0.15 worker
+0.00 0.00 populate_source_cube
+0.00 0.00 run_poisson
+
+	101		100		8		.076774655
+
+100.00 0.12 worker
+0.00 0.00 populate_source_cube
+0.00 0.00 run_poisson
+
+	101		100		10		.069048542
+
+100.00 0.12 worker
+0.00 0.00 populate_source_cube
+0.00 0.00 run_poisson
+
+	101		100		20		.074342699
+
+100.00 0.07 worker
+0.00 0.00 populate_source_cube
+0.00 0.00 run_poisson
+
+	101		300		1		.911024924
+
+100.00 0.89 worker
+0.00 0.00 populate_source_cube
+0.00 0.00 run_poisson
+
+	101		300		2		.471437083
+
+100.00 0.84 worker
+0.00 0.00 populate_source_cube
+0.00 0.00 run_poisson
+
+	101		300		4		.253292429
+
+100.00 0.47 worker
+0.00 0.00 populate_source_cube
+0.00 0.00 run_poisson
+
+	101		300		8		.201933231
+
+100.00 0.51 worker
+0.00 0.00 populate_source_cube
+0.00 0.00 run_poisson
+
+	101		300		10		.179874414
+
+100.00 0.39 worker
+0.00 0.00 populate_source_cube
+0.00 0.00 run_poisson
+
+	101		300		20		.182794724
+
+100.00 0.23 worker
+0.00 0.00 populate_source_cube
+0.00 0.00 run_poisson
+
+	201		100		1		2.200104868
+
+100.00 2.17 worker
+0.00 0.00 populate_source_cube
+0.00 0.00 run_poisson
+
+	201		100		2		1.162946179
+
+100.00 2.18 worker
+0.00 0.00 populate_source_cube
+0.00 0.00 run_poisson
+
+	201		100		4		.633643286
+
+100.00 1.28 worker
+0.00 0.00 populate_source_cube
+0.00 0.00 run_poisson
+
+	201		100		8		.543561692
+
+100.00 1.22 worker
+0.00 0.00 populate_source_cube
+0.00 0.00 run_poisson
+
+	201		100		10		.505822780
+
+100.00 1.26 worker
+0.00 0.00 populate_source_cube
+0.00 0.00 run_poisson
+
+	201		100		20		.549373980
+
+100.00 1.28 worker
+0.00 0.00 populate_source_cube
+0.00 0.00 run_poisson
+
+	201		300		1		6.465393077
+
+100.00 6.45 worker
+0.00 0.00 populate_source_cube
+0.00 0.00 run_poisson
+
+	201		300		2		3.463520631
+
+100.00 6.54 worker
+0.00 0.00 populate_source_cube
+0.00 0.00 run_poisson
+
+	201		300		4		1.801649739
+
+100.00 3.67 worker
+0.00 0.00 populate_source_cube
+0.00 0.00 run_poisson
+
+	201		300		8		1.635948335
+
+100.00 3.61 worker
+0.00 0.00 populate_source_cube
+0.00 0.00 run_poisson
+
+	201		300		10		2.202678711
+
+100.00 3.45 worker
+0.00 0.00 populate_source_cube
+0.00 0.00 run_poisson
+
+	201		300		20		1.633717042
+
+100.00 4.45 worker
+0.00 0.00 populate_source_cube
+0.00 0.00 run_poisson
+

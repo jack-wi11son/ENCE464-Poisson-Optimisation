@@ -1,0 +1,33 @@
+#!/bin/bash
+
+# Compile first (optional)
+make clean && make
+
+# Configs
+Ns=(101 201 301)
+ITERS=(100 300)
+THREADS=(1 2 4 8 10 20)
+
+# Output file
+OUTFILE="results.txt"
+echo "N,Iterations,Threads,Runtime(s)" > "$OUTFILE"
+
+# Loop over combinations
+for n in "${Ns[@]}"; do
+  for it in "${ITERS[@]}"; do
+    for t in "${THREADS[@]}"; do
+      echo "Running n=$n, i=$it, t=$t"
+
+      # Run your program and measure time
+      START=$(date +%s.%N)
+      ./poisson -n "$n" -i "$it" -t "$t" > /dev/null
+      END=$(date +%s.%N)
+
+      # Compute runtime
+      RUNTIME=$(echo "$END - $START" | bc)
+      echo "$n,  $it,  $t,  $RUNTIME" | tee -a "$OUTFILE"
+    done
+  done
+done
+
+echo "✅ Benchmark complete! Results saved to $OUTFILE"

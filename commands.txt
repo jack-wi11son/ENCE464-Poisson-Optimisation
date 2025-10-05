@@ -6,3 +6,7 @@ make
 ./test.sh
 ./poisson -n 101 -i 100
 gprof poisson gmon.out > profile.txt 
+
+linuxwsl@AORUS-PC:/mnt/c/Users/Windows/Documents/ENCE464/Group25$ dos2unix benchmark_raw.sh
+dos2unix: converting file benchmark_raw.sh to Unix format...
+linuxwsl@AORUS-PC:/mnt/c/Users/Windows/Documents/ENCE464/Group25$ chmod +x benchmark_raw.sh

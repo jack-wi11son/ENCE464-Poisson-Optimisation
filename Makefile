@@ -30,5 +30,5 @@ clean:
 .PHONY: run
 run: clean all
 	./test.sh
-	./poisson -n 101 -i 1000 -t 10
+	./poisson -n 101 -i 1000 -t 20
 	gprof poisson gmon.out > profile.txt
