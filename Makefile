@@ -3,10 +3,11 @@ all: poisson
 # -g outputs debugging information
 # -Wall enables all warnings
 # -pthread configures threading
-CFLAGS = -g -pg -Wall -pthread -O1 -march=native 
+CFLAGS = -g -pg -Wall -pthread #-O1 -march=native 
 LDFLAGS = -pthread
 
-poisson: main.o poisson.o 
+poisson: main.o poisson.o
+	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
 
 poisson.o: poisson.c
 
@@ -25,3 +26,9 @@ test: poisson
 .PHONY: clean
 clean:
 	rm -f poisson *.o *.s
+
+.PHONY: run
+run: clean all
+	./test.sh
+	./poisson -n 101 -i 1000 > /dev/null
+	gprof poisson gmon.out > profile.txt
