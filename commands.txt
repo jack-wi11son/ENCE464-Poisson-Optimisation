@@ -1,2 +1,7 @@
 cd for windows wsl jacks PC
 cd /mnt/c/Users/Windows/Documents/ENCE464/Group25
+
+make
+./test.sh
+./poisson -n 101 -i 100
+gprof poisson gmon.out > profile.txt
