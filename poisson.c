@@ -83,10 +83,14 @@ void* worker(void* arg) {
                 double *next_row = next + base;
                 for (int i = 1; i < a->n-1; ++i) {
                     next_row[i] = (1.0/6.0) * (
-                        curr_row[i+1] + curr_row[i-1] +
-                        curr_jp[i] + curr_jm[i] +
-                        curr_kp[i] + curr_km[i] -
-                        a->delta2 * a->source[base + i]
+                        curr_row[i+1] + 
+                        curr_row[i-1] +
+                        curr_jp[i] + 
+                        curr_jm[i] +
+                        curr_kp[i] + 
+                        curr_km[i] -
+                        a->delta2 * 
+                        a->source[base + i]
                     );
                 }
             }
