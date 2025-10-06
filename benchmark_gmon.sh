@@ -4,9 +4,9 @@
 make clean && make
 
 # Configs
-Ns=(101 201)
-ITERS=(100 300)
-THREADS=(1 2 4 8 10 20)
+Ns=(801)
+ITERS=(100)
+THREADS=(1 2 4 6 8 10)
 
 # Output file
 OUTFILE="results_csv.txt"
