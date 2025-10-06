@@ -530,3 +530,146 @@ run: clean all
 100.00      1.17     1.17                             worker
   0.00      1.17     0.00        1     0.00     0.00  populate_source_cube
   0.00      1.17     0.00        1     0.00     0.00  run_poisson
+
+
+Threading testing:
+
+On linux mint at home,
+CFLAGS = -g -pg -Wall -pthread -O3 -march=native -funroll-loops -fopenmp
+LDFLAGS = -pthread
+
+when unpinned, 1 thread, it uses thread 4 at 100%,
+2 threads uses thread 0 and 8,
+4 threads uses 2 4 6 8 and swapped from 4 to 10 middway thru and then back to 4 again,
+6 threads uses 0 2 4 6 8 10, 
+8 threads uses 0 2 4 6 8 10 12 13, 
+10 threads uses 0 2 4 6 8 10 12 13 14 15, 
+and i didnt see for 12 threads
+
+N,Iterations,Threads,Runtime(s)
+801,  100,  1,  43.606749501
+801,  100,  2,  47.302156534
+801,  100,  4,  41.428250672
+801,  100,  6,  38.437481269
+801,  100,  8,  40.082344509
+801,  100,  10,  40.725811312
+801,  100,  12,  40.571860565
+
+Explaination (chat)
+-   1–6 threads: mostly P-cores (0–5) → fastest scaling, predictable.
+
+-   6 threads: using all P-cores → peak performance.
+
+-   8+ threads: some threads now land on E-cores (12–19) → slower frequency, smaller L2 → total runtime increases slightly.
+
+-   Thread migration mid-run (like 4 → 10 → 4) explains the small runtime fluctuations you saw.
+
+
+taskset -c 0-11 ./poisson -n "$n" -i "$it" -t "$t" > /dev/null 
+i have this now, 
+1 thread is on thread 4, 
+2 threads is on thread 6 and 10 (6 switched to 4 mid way), 
+4 threads is on thread 0 2 4 10, 
+6 threads is on 0 2 4 6 8 10, 
+8 threads is on ... it keeps changing but always on threads <12 and never 12 or higher, same with 10 threads,
+12 threads all 0-11 threads are 100% 
+
+results are 
+N,Iterations,Threads,Runtime(s) 
+801, 100, 1, 43.863237704 
+801, 100, 2, 46.958783507 
+801, 100, 4, 41.328057363 
+801, 100, 6, 38.620336553 
+801, 100, 8, 41.210461850 
+801, 100, 10, 41.122590283 
+801, 100, 12, 40.805458608
+
+Feedback (chat)
+
+1. taskset -c 0-11 limits you to logical CPUs 0–11
+
+Your CPU has 20 logical CPUs (0–19).
+
+Logical IDs 0–11 mostly cover your performance cores (P-cores) and possibly the first few efficient cores (E-cores).
+
+No thread will ever run on CPU 12 or higher, because taskset restricts the OS scheduler to the set you specified.
+
+2. Why the runtime behaves like this
+
+1–6 threads: speedup is noticeable because the threads fit comfortably on the P-cores.
+
+8–12 threads: adding more threads doesn’t help much because:
+
+You’ve already saturated your fastest cores.
+
+More threads cause context switching on the same cores (threads compete for the same logical CPUs), so performance can degrade slightly.
+
+Your 12-thread run shows all 12 logical CPUs at 100%, meaning you are maxing out the pinned set.
+
+3. What’s happening with threads moving around mid-run
+
+Even when pinned, the OS may migrate threads among the allowed CPUs for load balancing.
+
+That’s why you saw thread 6 switch to 4 mid-run—both CPUs are in the pinned set.
+
+
+Q and A
+QUESTION:
+So interestingly the times are very similar but slightly faster using unpinned where 
+it uses the efficiency cores vs pinning to the better cores and forcing hyperthreading, 
+so like the contension from shared cache is worse than using slower cores but they have their own cache?
+
+ANSWER:
+1. Pinned to P-cores
+
+When you pin to cores 0–11, you’re mostly hitting performance cores, likely with hyperthreading enabled.
+
+Hyperthreads share the same core execution units and L1/L2 caches, so two threads on the same P-core compete for those resources.
+
+This can cause:
+
+More cache contention.
+
+Occasional pipeline stalls.
+
+Higher context switching overhead between HT threads.
+
+Even though P-cores are faster per thread, if you run more threads than there are physical P-cores (6 P-cores → 12 HT threads), the speed per thread can drop slightly.
+
+2. Unpinned / OS scheduling
+
+When unpinned, the OS spreads threads across all available cores—including efficient cores (E-cores).
+
+E-cores are slower, but each has its own cache and doesn’t hyperthread.
+
+Threads on E-cores don’t compete for P-core resources or caches, so you get less cache contention and smoother memory access, which can sometimes beat a pinned HT scenario for heavily memory-bound workloads.
+
+3. Cache effects
+
+Your code has a lot of memory access (stencil Poisson solver), so cache locality matters more than raw compute speed once you oversaturate P-core caches.
+
+Using E-cores spreads memory accesses to different caches, which reduces L1/L2 contention, giving slightly faster effective runtime even if each core is slower.
+
+✅ Takeaways
+
+For compute-heavy but memory-light tasks: pin to P-cores, max out HT threads.
+
+For memory-heavy tasks: letting the OS schedule across all cores (P+E) can outperform strict P-core pinning.
+
+Hyperthreading helps compute-bound workloads, but can hurt memory-bound workloads due to cache contention.
+
+E-cores aren’t “wasted”—they shine when P-core caches get saturated.
+
+
+QUESTION:
+So also, does the code mean that all the threads have to wait for the slowest thread 
+to finish before it can move onto the next iteration? so when using the efficiency cores, 
+they take the longest so the every iteration the faster core are waiting on them or is that wrong?
+
+ANSWER:
+Barrier behavior:
+All threads must reach the barrier before any can continue past it.
+
+So yes: every iteration, the fastest threads are waiting for the slowest thread to finish its portion of the grid.
+
+This is often called “bulk synchronous parallelism” — a common model for stencil codes like Poisson solvers.
