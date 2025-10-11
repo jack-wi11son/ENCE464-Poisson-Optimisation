@@ -50,6 +50,7 @@ typedef struct {
     Block *blocks;
     int block_start;  // inclusive
     int block_end;    // exclusive
+    bool debug;
 } ThreadArgs;
 
 // Thread worker function
@@ -58,21 +59,29 @@ void* worker(void* arg) {
     const int n = a->n;
     const double inv6 = 1.0 / 6.0;
 
+    if (a->debug) {
+        printf("Thread %d: working on blocks ", a->id);
+        for (int b = a->block_start; b < a->block_end; ++b) {
+            printf("[%d,%d,%d] ", a->blocks[b].i0, a->blocks[b].j0, a->blocks[b].k0);
+        }
+        printf("\n");
+    }
+
     for (int it = 0; it < a->iterations; it++) {
         double * restrict curr = *(a->curr);
         double * restrict next = *(a->next);
 
-        /* Apply Dirichlet boundaries */
+        /* Apply Dirichlet only for blocks that touch i=0 or i=n-1 */
         for (int b = a->block_start; b < a->block_end; ++b) {
             Block bl = a->blocks[b];
+            if (bl.i0 > 0 && bl.i1 < n) continue;  // skip internal blocks
+
             for (int k = bl.k0; k < bl.k1; ++k) {
                 int kn_base = k * n * n;
                 for (int j = bl.j0; j < bl.j1; ++j) {
                     int base = kn_base + j * n;
-                    curr[base + 0]   = -2.0;
-                    curr[base + n-1] =  1.0;
-                    next[base + 0]   = -2.0;
-                    next[base + n-1] =  1.0;
+                    if (bl.i0 == 0)   { curr[base + 0]   = -2.0; next[base + 0]   = -2.0; }
+                    if (bl.i1 == n)   { curr[base + n-1] =  1.0; next[base + n-1] =  1.0; }
                 }
             }
         }
@@ -194,31 +203,29 @@ double* run_poisson (int n, double *source, int iterations, int num_threads, flo
 
     double delta2 = delta * delta;
 
-    // Blocking: pick tile size ~11 for L1 cache (adjust if needed)
-    int T = 11; if (T > n) T = n;
+    // pick tile size based on cache, 16 fits L1/L2 well for double arrays
+    int T = 16; if (T > n) T = n;
 
     // Create blocks
-    int max_blocks_est = ((n+T-1)/T)*((n+T-1)/T)*((n+T-1)/T);
+    int max_blocks_est = ((n + T - 1)/T)*((n + T - 1)/T)*((n + T - 1)/T);
     Block *blocks = malloc(sizeof(Block)*max_blocks_est);
     int block_count = 0;
 
-    for (int kk=0; kk<n; kk+=T) {
-        int k1 = kk+T; if (k1>n) k1=n;
-        for (int jj=0; jj<n; jj+=T) {
-            int j1 = jj+T; if (j1>n) j1=n;
-            for (int ii=0; ii<n; ii+=T) {
-                int i1 = ii+T; if (i1>n) i1=n;
-                blocks[block_count++] = (Block){kk,k1,jj,j1,ii,i1};
+    for (int kk = 0; kk < n; kk += T) {
+        int k1 = (kk + T > n) ? n : kk + T;
+        for (int jj = 0; jj < n; jj += T) {
+            int j1 = (jj + T > n) ? n : jj + T;
+            for (int ii = 0; ii < n; ii += T) {
+                int i1 = (ii + T > n) ? n : ii + T;
+                blocks[block_count++] = (Block){kk, k1, jj, j1, ii, i1};
             }
         }
     }
 
-    // Assign blocks round-robin to threads (contiguous slices)
-    int base_per = block_count / num_threads;
-    int rem = block_count % num_threads;
-    int idx = 0;
-    for (int t=0; t<num_threads; ++t) {
-        int count = base_per + (t < rem ? 1 : 0);
+    /* --- Robust round-robin: build per-thread block lists (two-pass) --- */
+
+    /* initialize common args fields (except blocks) */
+    for (int t = 0; t < num_threads; ++t) {
         args[t].id = t;
         args[t].n = n;
         args[t].iterations = iterations;
@@ -227,11 +234,53 @@ double* run_poisson (int n, double *source, int iterations, int num_threads, flo
         args[t].source = source;
         args[t].delta2 = delta2;
         args[t].barrier = &barrier;
+        args[t].blocks = NULL;      // will set to per-thread array below
+        args[t].block_start = 0;
+        args[t].block_end = 0;
+        args[t].debug = debug;
+    }
 
-        args[t].blocks = blocks;
-        args[t].block_start = idx;
-        args[t].block_end   = idx + count;
-        idx += count;
+    /* 1) count how many blocks each thread will get (round-robin) */
+    int *counts = calloc((size_t)num_threads, sizeof(int));
+    if (!counts) { fprintf(stderr, "alloc failed\n"); exit(EXIT_FAILURE); }
+    for (int b = 0; b < block_count; ++b) {
+        counts[b % num_threads] += 1;
+    }
+
+    /* 2) allocate per-thread block arrays */
+    Block **thread_blocks = malloc(sizeof(Block*) * (size_t)num_threads);
+    if (!thread_blocks) { fprintf(stderr, "alloc failed\n"); exit(EXIT_FAILURE); }
+    for (int t = 0; t < num_threads; ++t) {
+        if (counts[t] > 0) {
+            thread_blocks[t] = malloc(sizeof(Block) * (size_t)counts[t]);
+            if (!thread_blocks[t]) { fprintf(stderr, "alloc failed\n"); exit(EXIT_FAILURE); }
+        } else {
+            thread_blocks[t] = NULL;
+        }
+    }
+
+    /* 3) fill them (round-robin) */
+    int *fill_idx = calloc((size_t)num_threads, sizeof(int));
+    if (!fill_idx) { fprintf(stderr, "alloc failed\n"); exit(EXIT_FAILURE); }
+    for (int b = 0; b < block_count; ++b) {
+        int t = b % num_threads;
+        thread_blocks[t][ fill_idx[t]++ ] = blocks[b];
+    }
+
+    /* 4) point each thread at its array (worker expects blocks[] and indices) */
+    for (int t = 0; t < num_threads; ++t) {
+        args[t].blocks = thread_blocks[t];
+        args[t].block_start = 0;
+        args[t].block_end   = counts[t]; /* may be 0 */
+    }
+
+    /* free helper fill_idx (keep counts, thread_blocks for later cleanup) */
+    free(fill_idx);
+
+    if (debug) {
+        for (int t=0; t<num_threads; ++t) {
+            printf("thread %d: blocks=%d\n", t, counts[t]);
+        }
     }
 
     // Launch threads
@@ -251,6 +300,14 @@ double* run_poisson (int n, double *source, int iterations, int num_threads, flo
     for (int i = 0; i < num_threads; i++) {
         pthread_join(threads[i], NULL);
     }
+
+    /* cleanup per-thread block arrays */
+    for (int t = 0; t < num_threads; ++t) {
+        free(thread_blocks[t]);  /* safe if NULL */
+    }
+    free(thread_blocks);
+    free(counts);
+    free(blocks); /* you still own the original blocks[] array */
 
     // Cleanup
     pthread_barrier_destroy(&barrier);
