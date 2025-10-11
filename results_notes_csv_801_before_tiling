@@ -1,0 +1,27 @@
+cachegrind analysis, found that misses are reallyyyyy bad commit
+N,Iterations,Threads,Runtime(s)
+801,  100,  6,  38.228163364
+801,  100,  6,  38.444278958
+801,  100,  6,  38.534466233
+
+N,Iterations,Threads,Runtime(s)
+501,  100,  6,  7.957996496
+501,  100,  6,  7.950649546
+501,  100,  6,  7.990427473
+
+restricts and vectorisation optimisation commit
+N,Iterations,Threads,Runtime(s)
+501,  100,  6,  9.166914140
+501,  100,  6,  9.159540829
+501,  100,  6,  9.421687855
+
+N,Iterations,Threads,Runtime(s)
+801,  100,  6,  45.421507899
+801,  100,  6,  45.604389050
+801,  100,  6,  45.872296422
+
+slower now commit
+N,Iterations,Threads,Runtime(s)
+501,  100,  6,  11.229841648
+501,  100,  6,  11.226642399
+501,  100,  6,  11.224449899

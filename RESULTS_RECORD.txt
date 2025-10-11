@@ -961,3 +961,30 @@ Running n=301, i=100, t=6, b=16
 301,  100,  6,  1.933621079, 16
 ✅ Benchmark complete! Results saved to results.txt
 jack@Linux-AORUS:~/Documents/Group25$ 
+
+
+
+LOOK AT RESULTS_CSV_801_TILES.csv vs RESULTS_CSV_801_kSLICE.csv!
+
+answer:
+Yep — that matches what your numbers are showing. Let’s break it down:
+
+For N=501:
+
+Tiling with block size 48 is clearly faster (~8.38 s) than k-slicing (~7.95 s). Wait, actually k-slice is slightly faster here (~7.95 s vs 8.38 s). So tiling doesn’t help much at this smaller size.
+
+For N=801:
+
+Tiling with 48–64 block size (~33.7–34.7 s) is noticeably faster than k-slice (~38.2–38.5 s). That’s ~10–12% speedup.
+
+Small block size 16 is slower, presumably due to overhead and cache fragmentation.
+
+Takeaways:
+
+Tiling only helps for larger matrices where memory reuse in L1/L2 cache starts to matter.
+
+Block size tuning is critical — too small → more overhead, too large → cache lines not fully reused.
+
+For smaller sizes (like 501³), simple k-slicing can be just as good or slightly better because the working set fits cache reasonably well, so the tiling overhead isn’t worth it.
+
+So your intuition is correct: keep k-slicing for smaller N, use tiling for bigger N.

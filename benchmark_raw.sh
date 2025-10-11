@@ -4,7 +4,7 @@
 make clean && make
 
 # Configs
-Ns=(801)
+Ns=(501)
 ITERS=(100)
 THREADS=(6 6 6)
 
