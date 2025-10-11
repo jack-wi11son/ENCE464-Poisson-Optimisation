@@ -27,94 +27,99 @@
  * multithreading (see also threads.c which is reference by the lab notes).
  */
 
+
+/* Block struct for tiling */
+typedef struct {
+    int k0, k1;
+    int j0, j1;
+    int i0, i1;
+} Block;
+
 // Thread struct
 typedef struct {
     int id;
     int n;
     int iterations;
-    /* pointer-to-pointer where the pointed arrays are restrict-qualified */
     double * restrict *curr;
     double * restrict *next;
     double * restrict source;
     double delta2;
-    int k_start;
-    int k_end;
     pthread_barrier_t *barrier;
+
+    /* Blocking info */
+    Block *blocks;
+    int block_start;  // inclusive
+    int block_end;    // exclusive
 } ThreadArgs;
 
 // Thread worker function
 void* worker(void* arg) {
     ThreadArgs* a = (ThreadArgs*)arg;
-    for (int it = 0; it < a->iterations; it++) {
+    const int n = a->n;
+    const double inv6 = 1.0 / 6.0;
 
-        // Read current pointers for this iteration
-        // double *curr = *(a->curr);
-        // double *next = *(a->next);
-        // Add restrict
+    for (int it = 0; it < a->iterations; it++) {
         double * restrict curr = *(a->curr);
         double * restrict next = *(a->next);
 
-
-        // Ensure curr contains Dirichlet i-boundaries so reads are valid
-        for (int j = 0; j < a->n; j++) {
-            for (int k = a->k_start; k < a->k_end; k++) {
-                curr[(k*a->n + j)*a->n + 0]    = -2.0; // i = 0
-                curr[(k*a->n + j)*a->n + a->n-1] =  1.0; // i = n-1
-            }
-        }
-
-        // Update all non-Dirichlet nodes (i in 1..n-2), handling Neumann by mirroring
-        for (int k = a->k_start; k < a->k_end; k++) {
-            int kn = k * a->n * a->n;
-
-            /* layer base for k+1 and k-1 (mirrored at boundaries) */
-            int kp_layer = (k < a->n - 1) ? (k + 1) * a->n * a->n : (k - 1) * a->n * a->n;
-            int km_layer = (k > 0)     ? (k - 1) * a->n * a->n : (k + 1) * a->n * a->n;
-
-            for (int j = 0; j < a->n; j++) {
-                int base = kn + j * a->n;             // base index for (k,j,i=0)
-                int jp_base = (j < a->n - 1) ? base + a->n : base - a->n; // (k, j+1) or mirror
-                int jm_base = (j > 0)     ? base - a->n : base + a->n; // (k, j-1) or mirror
-
-                /* IMPORTANT: add j*n to layer bases to get the correct row in the neighbour layer */
-                int kp_base = kp_layer + j * a->n;    // base for (k+1, j, i=0) or mirrored
-                int km_base = km_layer + j * a->n;    // base for (k-1, j, i=0) or mirrored
-
-                double * restrict curr_row = curr + base;
-                double * restrict curr_jp  = curr + jp_base;
-                double * restrict curr_jm  = curr + jm_base;
-                double * restrict curr_kp  = curr + kp_base;
-                double * restrict curr_km  = curr + km_base;
-                double * restrict next_row = next + base;
-                const double inv6 = 1.0 / 6.0;
-
-                #pragma GCC ivdep // ignore assumed vector dependencies
-                for (int i = 1; i < a->n-1; ++i) {
-                    next_row[i] = inv6 * (
-                        curr_row[i+1] + 
-                        curr_row[i-1] +
-                        curr_jp[i] + 
-                        curr_jm[i] +
-                        curr_kp[i] + 
-                        curr_km[i] -
-                        a->delta2 * 
-                        a->source[base + i]
-                    );
+        /* Apply Dirichlet boundaries */
+        for (int b = a->block_start; b < a->block_end; ++b) {
+            Block bl = a->blocks[b];
+            for (int k = bl.k0; k < bl.k1; ++k) {
+                int kn_base = k * n * n;
+                for (int j = bl.j0; j < bl.j1; ++j) {
+                    int base = kn_base + j * n;
+                    curr[base + 0]   = -2.0;
+                    curr[base + n-1] =  1.0;
+                    next[base + 0]   = -2.0;
+                    next[base + n-1] =  1.0;
                 }
             }
         }
 
-        // Re-apply Dirichlet to next (keep fixed potentials)
-        for (int j = 0; j < a->n; j++) {
-            for (int k = a->k_start; k < a->k_end; k++) {
-                next[(k*a->n + j)*a->n + 0]     = -2.0;  // i = 0
-                next[(k*a->n + j)*a->n + a->n-1]  =  1.0;  // i = n-1
+        /* Compute updates for all assigned blocks */
+        for (int b = a->block_start; b < a->block_end; ++b) {
+            Block bl = a->blocks[b];
+            for (int k = bl.k0; k < bl.k1; ++k) {
+                int kn = k * n * n;
+                int kp_layer = (k < n - 1) ? (k + 1) * n * n : (k - 1) * n * n;
+                int km_layer = (k > 0)     ? (k - 1) * n * n : (k + 1) * n * n;
+
+                for (int j = bl.j0; j < bl.j1; ++j) {
+                    int base = kn + j * n;
+                    int jp_base = (j < n - 1) ? base + n : base - n;
+                    int jm_base = (j > 0)     ? base - n : base + n;
+                    int kp_base = kp_layer + j * n;
+                    int km_base = km_layer + j * n;
+
+                    double * restrict curr_row = curr + base;
+                    double * restrict curr_jp  = curr + jp_base;
+                    double * restrict curr_jm  = curr + jm_base;
+                    double * restrict curr_kp  = curr + kp_base;
+                    double * restrict curr_km  = curr + km_base;
+                    double * restrict next_row = next + base;
+
+                    int i_start = bl.i0; if (i_start < 1) i_start = 1;
+                    int i_end   = bl.i1; if (i_end > n-1) i_end = n-1;
+
+                    #pragma GCC ivdep
+                    for (int i = i_start; i < i_end; ++i) {
+                        next_row[i] = inv6 * (
+                            curr_row[i+1] +
+                            curr_row[i-1] +
+                            curr_jp[i] +
+                            curr_jm[i] +
+                            curr_kp[i] +
+                            curr_km[i] -
+                            a->delta2 * a->source[base + i]
+                        );
+                    }
+                }
             }
         }
 
         pthread_barrier_wait(a->barrier);
 
-        // swap only once per iteration — let thread 0 do it
         if (a->id == 0) {
             double *tmp = *(a->curr);
             *(a->curr) = *(a->next);
@@ -189,26 +194,49 @@ double* run_poisson (int n, double *source, int iterations, int num_threads, flo
 
     double delta2 = delta * delta;
 
-    // Deligate work to threads
-    for (int i = 0; i < num_threads; i++)
-    {
-        // Fill in the arguments to the worker
-        args[i].id = i;
-        args[i].n = n;
-        args[i].iterations = iterations;
-        args[i].curr = &curr;
-        args[i].next = &next;
-        args[i].source = source;
-        args[i].delta2 = delta2;
-        args[i].barrier = &barrier;
+    // Blocking: pick tile size ~11 for L1 cache (adjust if needed)
+    int T = 11; if (T > n) T = n;
 
-        // Divide k dimension evenly
-        args[i].k_start = (n * i) / num_threads;
-        args[i].k_end   = (n * (i + 1)) / num_threads;
+    // Create blocks
+    int max_blocks_est = ((n+T-1)/T)*((n+T-1)/T)*((n+T-1)/T);
+    Block *blocks = malloc(sizeof(Block)*max_blocks_est);
+    int block_count = 0;
 
-        // Create the worker thread
-        if (pthread_create (&threads[i], NULL, &worker, &args[i]) != 0)
-        {
+    for (int kk=0; kk<n; kk+=T) {
+        int k1 = kk+T; if (k1>n) k1=n;
+        for (int jj=0; jj<n; jj+=T) {
+            int j1 = jj+T; if (j1>n) j1=n;
+            for (int ii=0; ii<n; ii+=T) {
+                int i1 = ii+T; if (i1>n) i1=n;
+                blocks[block_count++] = (Block){kk,k1,jj,j1,ii,i1};
+            }
+        }
+    }
+
+    // Assign blocks round-robin to threads (contiguous slices)
+    int base_per = block_count / num_threads;
+    int rem = block_count % num_threads;
+    int idx = 0;
+    for (int t=0; t<num_threads; ++t) {
+        int count = base_per + (t < rem ? 1 : 0);
+        args[t].id = t;
+        args[t].n = n;
+        args[t].iterations = iterations;
+        args[t].curr = &curr;
+        args[t].next = &next;
+        args[t].source = source;
+        args[t].delta2 = delta2;
+        args[t].barrier = &barrier;
+
+        args[t].blocks = blocks;
+        args[t].block_start = idx;
+        args[t].block_end   = idx + count;
+        idx += count;
+    }
+
+    // Launch threads
+    for (int i=0;i<num_threads;i++) {
+        if (pthread_create(&threads[i],NULL,&worker,&args[i])!=0) {
             fprintf (stderr, "Error creating worker thread! #%i\n", i);
             // Cleanup
             for (int j = 0; j < i; ++j) pthread_join(threads[j], NULL);
@@ -217,7 +245,6 @@ double* run_poisson (int n, double *source, int iterations, int num_threads, flo
             free(curr); free(next);
             exit (EXIT_FAILURE);
         }
-    
     }
 
     // Wait for threads to finish
