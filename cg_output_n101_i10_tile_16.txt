@@ -1,0 +1,356 @@
+--------------------------------------------------------------------------------
+I1 cache:         32768 B, 64 B, 8-way associative
+D1 cache:         49152 B, 64 B, 12-way associative
+LL cache:         25165824 B, 64 B, 12-way associative
+Command:          ./poisson -n 101 -i 10
+Data file:        cachegrind.out.67922
+Events recorded:  Ir I1mr ILmr Dr D1mr DLmr Dw D1mw DLmw
+Events shown:     Ir I1mr ILmr Dr D1mr DLmr Dw D1mw DLmw
+Event sort order: Ir I1mr ILmr Dr D1mr DLmr Dw D1mw DLmw
+Thresholds:       0.1 100 100 100 100 100 100 100 100
+Include dirs:     
+User annotated:   
+Auto-annotation:  on
+
+--------------------------------------------------------------------------------
+Ir                   I1mr           ILmr           Dr                  D1mr               DLmr             Dw                  D1mw               DLmw             
+--------------------------------------------------------------------------------
+126,714,042 (100.0%) 1,994 (100.0%) 1,970 (100.0%) 58,218,441 (100.0%) 3,993,502 (100.0%) 131,092 (100.0%) 31,092,295 (100.0%) 2,088,604 (100.0%) 259,431 (100.0%)  PROGRAM TOTALS
+
+--------------------------------------------------------------------------------
+Ir                  I1mr        ILmr        Dr                  D1mr               DLmr             Dw                  D1mw               DLmw              file:function
+--------------------------------------------------------------------------------
+88,495,089 (69.84%) 78 ( 3.91%) 78 ( 3.96%) 53,557,139 (91.99%) 3,989,901 (99.91%) 129,522 (98.80%) 11,679,104 (37.56%) 1,829,435 (87.59%)     360 ( 0.14%)  /home/jack/Documents/Group25/poisson.c:worker
+16,521,503 (13.04%)  4 ( 0.20%)  4 ( 0.20%)          8 ( 0.00%)         3 ( 0.00%)       0          16,521,428 (53.14%)   258,150 (12.36%) 258,150 (99.51%)  ./string/../sysdeps/x86_64/multiarch/memset-vec-unaligned-erms.S:__memset_avx2_unaligned_erms
+ 7,309,730 ( 5.77%) 87 ( 4.36%) 87 ( 4.42%)  1,385,683 ( 2.38%)        10 ( 0.00%)      10 ( 0.01%)    869,327 ( 2.80%)         5 ( 0.00%)       5 ( 0.00%)  ./stdio-common/./stdio-common/printf_fp.c:__printf_fp_l
+ 3,141,907 ( 2.48%) 33 ( 1.65%) 33 ( 1.68%)    744,673 ( 1.28%)        12 ( 0.00%)       9 ( 0.01%)    530,453 ( 1.71%)         6 ( 0.00%)       6 ( 0.00%)  ./stdio-common/./stdio-common/vfprintf-internal.c:__vfprintf_internal
+ 2,741,068 ( 2.16%)  6 ( 0.30%)  6 ( 0.30%)    725,588 ( 1.25%)         0                0             403,101 ( 1.30%)        12 ( 0.00%)       0           ./libio/./libio/fileops.c:_IO_file_overflow@@GLIBC_2.2.5
+ 1,764,029 ( 1.39%)  3 ( 0.15%)  3 ( 0.15%)    558,288 ( 0.96%)         0                0             279,144 ( 0.90%)         1 ( 0.00%)       1 ( 0.00%)  ./stdio-common/./stdio-common/printf_fp.c:hack_digit
+ 1,451,419 ( 1.15%)  5 ( 0.25%)  5 ( 0.25%)    205,007 ( 0.35%)         0                0             137,768 ( 0.44%)         0                0           ./stdlib/../sysdeps/x86_64/mul_1.S:__mpn_mul_1
+   886,578 ( 0.70%)  2 ( 0.10%)  2 ( 0.10%)    322,392 ( 0.55%)         0                0              80,598 ( 0.26%)         0                0           ./libio/./libio/genops.c:__overflow
+   744,673 ( 0.59%)  5 ( 0.25%)  5 ( 0.25%)    183,618 ( 0.32%)         0                0             142,814 ( 0.46%)         1 ( 0.00%)       1 ( 0.00%)  ./libio/./libio/fileops.c:_IO_file_xsputn@@GLIBC_2.2.5
+   564,186 ( 0.45%)  0           0                   0                  0                0                   0                  0                0           ./libio/./libio/libioP.h:__overflow
+   387,638 ( 0.31%)  4 ( 0.20%)  4 ( 0.20%)     61,206 ( 0.11%)         1 ( 0.00%)       0             183,618 ( 0.59%)         0                0           ./debug/./debug/printf_chk.c:__printf_chk
+   387,638 ( 0.31%)  2 ( 0.10%)  2 ( 0.10%)     40,804 ( 0.07%)         2 ( 0.00%)       2 ( 0.00%)          0                  0                0           ./string/../sysdeps/x86_64/multiarch/strchr-avx2.S:__strchrnul_avx2
+   285,628 ( 0.23%)  2 ( 0.10%)  2 ( 0.10%)     40,804 ( 0.07%)         0                0              20,402 ( 0.07%)         2 ( 0.00%)       0           ./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms
+   232,220 ( 0.18%)  2 ( 0.10%)  2 ( 0.10%)     10,201 ( 0.02%)         0                0              40,804 ( 0.13%)         0                0           ./stdlib/../sysdeps/ieee754/dbl-64/dbl2mpn.c:__mpn_extract_double
+   167,736 ( 0.13%)  3 ( 0.15%)  3 ( 0.15%)     21,080 ( 0.04%)         0                0              10,653 ( 0.03%)         0                0           ./stdlib/../sysdeps/x86_64/lshift.S:__mpn_lshift
+   153,015 ( 0.12%)  1 ( 0.05%)  1 ( 0.05%)     20,402 ( 0.04%)         0                0              30,603 ( 0.10%)         0                0           ./stdio-common/./stdio-common/printf-parse.h:__vfprintf_internal
+   142,842 ( 0.11%)  4 ( 0.20%)  4 ( 0.20%)     20,406 ( 0.04%)         1 ( 0.00%)       1 ( 0.00%)          0                  0                0           ./string/../sysdeps/x86_64/multiarch/strlen-avx2.S:__strlen_avx2
+   142,814 ( 0.11%)  0           0              20,402 ( 0.04%)         1 ( 0.00%)       0              10,201 ( 0.03%)         0                0           ./stdio-common/../libio/libioP.h:__vfprintf_internal
+
+--------------------------------------------------------------------------------
+-- Auto-annotated source: /home/jack/Documents/Group25/poisson.c
+--------------------------------------------------------------------------------
+Ir                  I1mr       ILmr       Dr                  D1mr               DLmr             Dw                 D1mw               DLmw         
+
+-- line 49 ----------------------------------------
+         .          .          .                   .                  .                .                  .                  .            .               /* Blocking info */
+         .          .          .                   .                  .                .                  .                  .            .               Block *blocks;
+         .          .          .                   .                  .                .                  .                  .            .               int block_start;  // inclusive
+         .          .          .                   .                  .                .                  .                  .            .               int block_end;    // exclusive
+         .          .          .                   .                  .                .                  .                  .            .               bool debug;
+         .          .          .                   .                  .                .                  .                  .            .           } ThreadArgs;
+         .          .          .                   .                  .                .                  .                  .            .           
+         .          .          .                   .                  .                .                  .                  .            .           // Thread worker function
+        12 ( 0.00%) 1 ( 0.05%) 1 ( 0.05%)          1 ( 0.00%)         0                0                  7 ( 0.00%)         2 ( 0.00%)   2 ( 0.00%)  void* worker(void* arg) {
+         .          .          .                   .                  .                .                  .                  .            .               ThreadArgs* a = (ThreadArgs*)arg;
+         2 ( 0.00%) 0          0                   1 ( 0.00%)         0                0                  1 ( 0.00%)         1 ( 0.00%)   1 ( 0.00%)      const int n = a->n;
+         .          .          .                   .                  .                .                  .                  .            .               const double inv6 = 1.0 / 6.0;
+         .          .          .                   .                  .                .                  .                  .            .           
+         2 ( 0.00%) 0          0                   1 ( 0.00%)         0                0                  0                  0            0               if (a->debug) {
+         .          .          .                   .                  .                .                  .                  .            .                   printf("Thread %d: working on blocks ", a->id);
+         .          .          .                   .                  .                .                  .                  .            .                   for (int b = a->block_start; b < a->block_end; ++b) {
+         .          .          .                   .                  .                .                  .                  .            .                       printf("[%d,%d,%d] ", a->blocks[b].i0, a->blocks[b].j0, a->blocks[b].k0);
+         .          .          .                   .                  .                .                  .                  .            .                   }
+         .          .          .                   .                  .                .                  .                  .            .                   printf("\n");
+         .          .          .                   .                  .                .                  .                  .            .               }
+         .          .          .                   .                  .                .                  .                  .            .           
+       386 ( 0.00%) 3 ( 0.15%) 3 ( 0.15%)        142 ( 0.00%)        20 ( 0.00%)      20 ( 0.02%)        61 ( 0.00%)         2 ( 0.00%)   2 ( 0.00%)      for (int it = 0; it < a->iterations; it++) {
+        20 ( 0.00%) 0          0                  20 ( 0.00%)         0                0                  0                  0            0                   double * restrict curr = *(a->curr);
+        30 ( 0.00%) 0          0                  20 ( 0.00%)         0                0                 10 ( 0.00%)         0            0                   double * restrict next = *(a->next);
+         .          .          .                   .                  .                .                  .                  .            .           
+         .          .          .                   .                  .                .                  .                  .            .                   /* Apply Dirichlet only for blocks that touch i=0 or i=n-1 */
+    10,340 ( 0.01%) 1 ( 0.05%) 1 ( 0.05%)      3,450 ( 0.01%)         9 ( 0.00%)       0                 10 ( 0.00%)         0            0                   for (int b = a->block_start; b < a->block_end; ++b) {
+    38,190 ( 0.03%) 1 ( 0.05%) 1 ( 0.05%)     17,870 ( 0.03%)     1,339 ( 0.03%)       0              4,420 ( 0.01%)         0            0                       Block bl = a->blocks[b];
+    12,740 ( 0.01%) 0          0               2,940 ( 0.01%)         0                0                  0                  0            0                       if (bl.i0 > 0 && bl.i1 < n) continue;  // skip internal blocks
+         .          .          .                   .                  .                .                  .                  .            .           
+    59,500 ( 0.05%) 1 ( 0.05%) 1 ( 0.05%)     29,260 ( 0.05%)         0                0                  0                  0            0                       for (int k = bl.k0; k < bl.k1; ++k) {
+         .          .          .                   .                  .                .                  .                  .            .                           int kn_base = k * n * n;
+   530,410 ( 0.42%) 9 ( 0.45%) 9 ( 0.46%)     43,490 ( 0.07%)        10 ( 0.00%)       0             10,120 ( 0.03%)         0            0                           for (int j = bl.j0; j < bl.j1; ++j) {
+         .          .          .                   .                  .                .                  .                  .            .                               int base = kn_base + j * n;
+   204,027 ( 0.16%) 5 ( 0.25%) 5 ( 0.25%)          1 ( 0.00%)         0                0            204,023 ( 0.66%)   193,540 ( 9.27%)   2 ( 0.00%)                      if (bl.i0 == 0)   { curr[base + 0]   = -2.0; next[base + 0]   = -2.0; }
+   204,020 ( 0.16%) 3 ( 0.15%) 3 ( 0.15%)          0                  0                0            204,020 ( 0.66%)    38,480 ( 1.84%)   0                               if (bl.i1 == n)   { curr[base + n-1] =  1.0; next[base + n-1] =  1.0; }
+         .          .          .                   .                  .                .                  .                  .            .                           }
+         .          .          .                   .                  .                .                  .                  .            .                       }
+         .          .          .                   .                  .                .                  .                  .            .                   }
+         .          .          .                   .                  .                .                  .                  .            .           
+         .          .          .                   .                  .                .                  .                  .            .                   /* Compute updates for all assigned blocks */
+    13,730 ( 0.01%) 1 ( 0.05%) 1 ( 0.05%)     10,290 ( 0.02%)         0                0                  0                  0            0                   for (int b = a->block_start; b < a->block_end; ++b) {
+    34,300 ( 0.03%) 1 ( 0.05%) 1 ( 0.05%)     24,010 ( 0.04%)     3,930 ( 0.10%)       0             10,290 ( 0.03%)        20 ( 0.00%)   2 ( 0.00%)              Block bl = a->blocks[b];
+   558,110 ( 0.44%) 1 ( 0.05%) 1 ( 0.05%)    494,900 ( 0.85%)         0                0                  0                  0            0                       for (int k = bl.k0; k < bl.k1; ++k) {
+         .          .          .                   .                  .                .                  .                  .            .                           int kn = k * n * n;
+   482,160 ( 0.38%) 4 ( 0.20%) 4 ( 0.20%)    211,680 ( 0.36%)         0                0             58,310 ( 0.19%)         0            0                           int kp_layer = (k < n - 1) ? (k + 1) * n * n : (k - 1) * n * n;
+    98,980 ( 0.08%) 0          0                   0                  0                0                  0                  0            0                           int km_layer = (k > 0)     ? (k - 1) * n * n : (k + 1) * n * n;
+         .          .          .                   .                  .                .                  .                  .            .           
+ 8,066,870 ( 6.37%) 8 ( 0.40%) 8 ( 0.41%)  4,291,490 ( 7.37%)         0                0            608,020 ( 1.96%)         0            0                           for (int j = bl.j0; j < bl.j1; ++j) {
+ 3,535,000 ( 2.79%) 1 ( 0.05%) 1 ( 0.05%)  2,828,000 ( 4.86%)         0                0            707,000 ( 2.27%)         0            0                               int base = kn + j * n;
+ 8,484,000 ( 6.70%) 1 ( 0.05%) 1 ( 0.05%)  2,121,000 ( 3.64%)         0                0            707,000 ( 2.27%)         0            0                               int jp_base = (j < n - 1) ? base + n : base - n;
+    63,630 ( 0.05%) 1 ( 0.05%) 1 ( 0.05%)     35,350 ( 0.06%)         0                0                  0                  0            0                               int jm_base = (j > 0)     ? base - n : base + n;
+         .          .          .                   .                  .                .                  .                  .            .                               int kp_base = kp_layer + j * n;
+         .          .          .                   .                  .                .                  .                  .            .                               int km_base = km_layer + j * n;
+         .          .          .                   .                  .                .                  .                  .            .           
+         .          .          .                   .                  .                .                  .                  .            .                               double * restrict curr_row = curr + base;
+         .          .          .                   .                  .                .                  .                  .            .                               double * restrict curr_jp  = curr + jp_base;
+   749,420 ( 0.59%) 0          0               7,070 ( 0.01%)         0                0             14,140 ( 0.05%)         0            0                               double * restrict curr_jm  = curr + jm_base;
+   707,000 ( 0.56%) 0          0                   0                  0                0            707,000 ( 2.27%)         0            0                               double * restrict curr_kp  = curr + kp_base;
+   714,070 ( 0.56%) 0          0                   0                  0                0            714,070 ( 2.30%)         0            0                               double * restrict curr_km  = curr + km_base;
+         .          .          .                   .                  .                .                  .                  .            .                               double * restrict next_row = next + base;
+         .          .          .                   .                  .                .                  .                  .            .           
+         .          .          .                   .                  .                .                  .                  .            .                               int i_start = bl.i0; if (i_start < 1) i_start = 1;
+         .          .          .                   .                  .                .                  .                  .            .                               int i_end   = bl.i1; if (i_end > n-1) i_end = n-1;
+         .          .          .                   .                  .                .                  .                  .            .           
+         .          .          .                   .                  .                .                  .                  .            .                               #pragma GCC ivdep
+13,348,160 (10.53%) 6 ( 0.30%) 6 ( 0.30%)  7,932,540 (13.63%)         0                0          2,229,070 ( 7.17%)         0            0                               for (int i = i_start; i < i_end; ++i) {
+ 5,913,561 ( 4.67%) 4 ( 0.20%) 4 ( 0.20%)    102,016 ( 0.18%)         2 ( 0.00%)       2 ( 0.00%) 2,652,262 ( 8.53%) 1,597,380 (76.48%) 351 ( 0.14%)                          next_row[i] = inv6 * (
+ 5,814,570 ( 4.59%) 3 ( 0.15%) 3 ( 0.15%)  5,712,560 ( 9.81%)   177,110 ( 4.43%)       6 ( 0.00%)         0                  0            0                                       curr_row[i+1] +
+ 3,060,300 ( 2.42%) 4 ( 0.20%) 4 ( 0.20%)  3,060,300 ( 5.26%)   197,720 ( 4.95%)      25 ( 0.02%)         0                  0            0                                       curr_row[i-1] +
+ 3,771,340 ( 2.98%) 6 ( 0.30%) 6 ( 0.30%)  3,263,310 ( 5.61%)    92,620 ( 2.32%)       0                  0                  0            0                                       curr_jp[i] +
+ 3,466,320 ( 2.74%) 0          0           3,160,290 ( 5.43%) 1,570,770 (39.33%)     351 ( 0.27%)         0                  0            0                                       curr_jm[i] +
+ 3,263,310 ( 2.58%) 1 ( 0.05%) 1 ( 0.05%)  2,856,280 ( 4.91%)    94,880 ( 2.38%)       0                  0                  0            0                                       curr_kp[i] +
+ 3,467,330 ( 2.74%) 3 ( 0.15%) 3 ( 0.15%) 10,507,030 (18.05%) 1,851,480 (46.36%) 129,118 (98.49%)         0                  0            0                                       curr_km[i] -
+21,823,070 (17.22%) 8 ( 0.40%) 8 ( 0.41%)  6,841,740 (11.75%)        10 ( 0.00%)       0          2,849,210 ( 9.16%)         0            0                                       a->delta2 * a->source[base + i]
+         .          .          .                   .                  .                .                  .                  .            .                                   );
+         .          .          .                   .                  .                .                  .                  .            .                               }
+         .          .          .                   .                  .                .                  .                  .            .                           }
+         .          .          .                   .                  .                .                  .                  .            .                       }
+         .          .          .                   .                  .                .                  .                  .            .                   }
+         .          .          .                   .                  .                .                  .                  .            .           
+        40 ( 0.00%) 0          0                  10 ( 0.00%)         0                0                 20 ( 0.00%)        10 ( 0.00%)   0                   pthread_barrier_wait(a->barrier);
+         .          .          .                   .                  .                .                  .                  .            .           
+        40 ( 0.00%) 0          0                  20 ( 0.00%)         0                0                  0                  0            0                   if (a->id == 0) {
+        20 ( 0.00%) 1 ( 0.05%) 1 ( 0.05%)         20 ( 0.00%)         0                0                  0                  0            0                       double *tmp = *(a->curr);
+        30 ( 0.00%) 0          0                  20 ( 0.00%)         0                0                 10 ( 0.00%)         0            0                       *(a->curr) = *(a->next);
+        10 ( 0.00%) 0          0                   0                  0                0                 10 ( 0.00%)         0            0                       *(a->next) = tmp;
+         .          .          .                   .                  .                .                  .                  .            .                   }
+         .          .          .                   .                  .                .                  .                  .            .           
+        30 ( 0.00%) 0          0                  10 ( 0.00%)         0                0                 20 ( 0.00%)         0            0                   pthread_barrier_wait(a->barrier);
+         .          .          .                   .                  .                .                  .                  .            .               }
+         .          .          .                   .                  .                .                  .                  .            .               return NULL;
+         9 ( 0.00%) 0          0                   7 ( 0.00%)         1 ( 0.00%)       0                  0                  0            0           }
+         .          .          .                   .                  .                .                  .                  .            .           
+         .          .          .                   .                  .                .                  .                  .            .           /**
+         .          .          .                   .                  .                .                  .                  .            .            * @brief Solve Poissons equation for a given cube with mixed boundary conditions.
+         .          .          .                   .                  .                .                  .                  .            .            *
+         .          .          .                   .                  .                .                  .                  .            .            * @param n             The edge length of the cube. n^3 number of elements.
+         .          .          .                   .                  .                .                  .                  .            .            * @param source        Pointer to the source term cube, a.k.a. forcing function.
+         .          .          .                   .                  .                .                  .                  .            .            * @param iterations    Number of iterations to perform.
+         .          .          .                   .                  .                .                  .                  .            .            * @param threads       Number of threads to use for solving.
+         .          .          .                   .                  .                .                  .                  .            .            * @param delta         Grid spacing.
+         .          .          .                   .                  .                .                  .                  .            .            * @param debug         Set to true when operating in debug mode to enable verbose logging.
+         .          .          .                   .                  .                .                  .                  .            .            * @return double*      Solution to Poissons equation.  Caller must free.
+         .          .          .                   .                  .                .                  .                  .            .            */
+         .          .          .                   .                  .                .                  .                  .            .           double* run_poisson (int n, double *source, int iterations, int num_threads, float delta, bool debug)
+        27 ( 0.00%) 3 ( 0.15%) 3 ( 0.15%)          3 ( 0.00%)         0                0                 14 ( 0.00%)         0            0           {
+         .          .          .                   .                  .                .                  .                  .            .               /* Prepare threading */
+         8 ( 0.00%) 0          0                   0                  0                0                  5 ( 0.00%)         0            0               pthread_t *threads = malloc(sizeof(pthread_t) * num_threads);
+         4 ( 0.00%) 1 ( 0.05%) 1 ( 0.05%)          0                  0                0                  2 ( 0.00%)         0            0               ThreadArgs *args = malloc(sizeof(ThreadArgs) * num_threads);
+         .          .          .                   .                  .                .                  .                  .            .               pthread_barrier_t barrier;
+         5 ( 0.00%) 0          0                   0                  0                0                  2 ( 0.00%)         0            0               pthread_barrier_init(&barrier, NULL, (unsigned)num_threads);
+         .          .          .                   .                  .                .                  .                  .            .               
+         .          .          .                   .                  .                .                  .                  .            .           
+         4 ( 0.00%) 1 ( 0.05%) 1 ( 0.05%)          3 ( 0.00%)         0                0                  0                  0            0               if (debug)
+         .          .          .                   .                  .                .                  .                  .            .               {
+         .          .          .                   .                  .                .                  .                  .            .                   printf ("Starting solver with:\n"
+         .          .          .                   .                  .                .                  .                  .            .                          "n = %i\n"
+         .          .          .                   .                  .                .                  .                  .            .                          "iterations = %i\n"
+         .          .          .                   .                  .                .                  .                  .            .                          "threads = %i\n"
+         .          .          .                   .                  .                .                  .                  .            .                          "delta = %f\n",
+         .          .          .                   .                  .                .                  .                  .            .                          n, iterations, num_threads, delta);
+         .          .          .                   .                  .                .                  .                  .            .               }
+-- line 171 ----------------------------------------
+-- line 173 ----------------------------------------
+         .          .          .                   .                  .                .                  .                  .            .               // Allocate some buffers to calculate the solution in
+         .          .          .                   .                  .                .                  .                  .            .               // Old
+         .          .          .                   .                  .                .                  .                  .            .               //double *curr = (double*)calloc(n * n * n, sizeof(double));
+         .          .          .                   .                  .                .                  .                  .            .               //double *next = (double*)calloc(n * n * n, sizeof(double));
+         .          .          .                   .                  .                .                  .                  .            .           
+         .          .          .                   .                  .                .                  .                  .            .               /* allocate 64-byte aligned arrays so SIMD loads/stores can be aligned */
+         .          .          .                   .                  .                .                  .                  .            .               double * restrict curr;
+         .          .          .                   .                  .                .                  .                  .            .               double * restrict next;
+         1 ( 0.00%) 0          0                   0                  0                0                  0                  0            0               size_t elems = (size_t)n * n * n;
+        12 ( 0.00%) 0          0                   0                  0                0                  3 ( 0.00%)         0            0               if (posix_memalign((void**)&curr, 64, elems * sizeof(double)) != 0) {
+         .          .          .                   .                  .                .                  .                  .            .                   fprintf(stderr, "posix_memalign(curr) failed\n");
+         1 ( 0.00%) 1 ( 0.05%) 1 ( 0.05%)          1 ( 0.00%)         0                0                  0                  0            0                   exit(EXIT_FAILURE);
+         .          .          .                   .                  .                .                  .                  .            .               }
+         9 ( 0.00%) 1 ( 0.05%) 1 ( 0.05%)          1 ( 0.00%)         0                0                  3 ( 0.00%)         0            0               if (posix_memalign((void**)&next, 64, elems * sizeof(double)) != 0) {
+         .          .          .                   .                  .                .                  .                  .            .                   free(curr);
+         .          .          .                   .                  .                .                  .                  .            .                   fprintf(stderr, "posix_memalign(next) failed\n");
+         .          .          .                   .                  .                .                  .                  .            .                   exit(EXIT_FAILURE);
+         .          .          .                   .                  .                .                  .                  .            .               }
+         .          .          .                   .                  .                .                  .                  .            .               /* zero them like calloc */
+         .          .          .                   .                  .                .                  .                  .            .               memset(curr, 0, elems * sizeof(double));
+         .          .          .                   .                  .                .                  .                  .            .               memset(next, 0, elems * sizeof(double));
+         .          .          .                   .                  .                .                  .                  .            .           
+-- line 194 ----------------------------------------
+-- line 196 ----------------------------------------
+         .          .          .                   .                  .                .                  .                  .            .               if (curr == NULL || next == NULL)
+         .          .          .                   .                  .                .                  .                  .            .               {
+         .          .          .                   .                  .                .                  .                  .            .                   fprintf (stderr, "Error: ran out of memory when trying to allocate %i sized cube\n", n);
+         .          .          .                   .                  .                .                  .                  .            .                   exit (EXIT_FAILURE);
+         .          .          .                   .                  .                .                  .                  .            .               }
+         .          .          .                   .                  .                .                  .                  .            .           
+         .          .          .                   .                  .                .                  .                  .            .               // TODO: solve Poisson's equation for the given inputs
+         .          .          .                   .                  .                .                  .                  .            .           
+         5 ( 0.00%) 0          0                   1 ( 0.00%)         1 ( 0.00%)       0                  2 ( 0.00%)         0            0               double delta2 = delta * delta;
+         .          .          .                   .                  .                .                  .                  .            .           
+         .          .          .                   .                  .                .                  .                  .            .               // pick tile size based on cache, 18 fits L1 (48KB) well for double arrays
+         .          .          .                   .                  .                .                  .                  .            .               // 63 fits L2 well (2048KB)
+         .          .          .                   .                  .                .                  .                  .            .               // Pick even numbers, powers of two or multiples of 8/16.
+         3 ( 0.00%) 1 ( 0.05%) 1 ( 0.05%)          2 ( 0.00%)         0                0                  0                  0            0               int T = 16;
+         5 ( 0.00%) 1 ( 0.05%) 1 ( 0.05%)          2 ( 0.00%)         1 ( 0.00%)       0                  1 ( 0.00%)         0            0               if (T > n) T = n;
+         .          .          .                   .                  .                .                  .                  .            .           
+         .          .          .                   .                  .                .                  .                  .            .               // Create blocks
+         5 ( 0.00%) 0          0                   0                  0                0                  0                  0            0               int max_blocks_est = ((n + T - 1)/T)*((n + T - 1)/T)*((n + T - 1)/T);
+         6 ( 0.00%) 0          0                   1 ( 0.00%)         0                0                  1 ( 0.00%)         0            0               Block *blocks = malloc(sizeof(Block)*max_blocks_est);
+         .          .          .                   .                  .                .                  .                  .            .               int block_count = 0;
+         .          .          .                   .                  .                .                  .                  .            .           
+        17 ( 0.00%) 0          0                   0                  0                0                  0                  0            0               for (int kk = 0; kk < n; kk += T) {
+        35 ( 0.00%) 0          0                   0                  0                0                  0                  0            0                   int k1 = (kk + T > n) ? n : kk + T;
+       119 ( 0.00%) 0          0                   0                  0                0                  0                  0            0                   for (int jj = 0; jj < n; jj += T) {
+       441 ( 0.00%) 1 ( 0.05%) 1 ( 0.05%)          0                  0                0                  0                  0            0                       int j1 = (jj + T > n) ? n : jj + T;
+     1,176 ( 0.00%) 0          0                   0                  0                0                  0                  0            0                       for (int ii = 0; ii < n; ii += T) {
+     1,715 ( 0.00%) 0          0                   0                  0                0                  0                  0            0                           int i1 = (ii + T > n) ? n : ii + T;
+     1,372 ( 0.00%) 1 ( 0.05%) 1 ( 0.05%)          0                  0                0                686 ( 0.00%)       128 ( 0.01%) 128 ( 0.05%)                  blocks[block_count++] = (Block){kk, k1, jj, j1, ii, i1};
+         .          .          .                   .                  .                .                  .                  .            .                       }
+         .          .          .                   .                  .                .                  .                  .            .                   }
+         .          .          .                   .                  .                .                  .                  .            .               }
+         .          .          .                   .                  .                .                  .                  .            .           
+         .          .          .                   .                  .                .                  .                  .            .               /* --- Robust round-robin: build per-thread block lists (two-pass) --- */
+         .          .          .                   .                  .                .                  .                  .            .           
+         .          .          .                   .                  .                .                  .                  .            .               /* initialize common args fields (except blocks) */
+        14 ( 0.00%) 2 ( 0.10%) 2 ( 0.10%)          4 ( 0.00%)         0                0                  0                  0            0               for (int t = 0; t < num_threads; ++t) {
+         3 ( 0.00%) 0          0                   0                  0                0                  1 ( 0.00%)         0            0                   args[t].id = t;
+         .          .          .                   .                  .                .                  .                  .            .                   args[t].n = n;
+         1 ( 0.00%) 0          0                   0                  0                0                  1 ( 0.00%)         1 ( 0.00%)   1 ( 0.00%)          args[t].iterations = iterations;
+         1 ( 0.00%) 0          0                   0                  0                0                  1 ( 0.00%)         0            0                   args[t].curr = &curr;
+         1 ( 0.00%) 0          0                   0                  0                0                  0                  0            0                   args[t].next = &next;
+         1 ( 0.00%) 0          0                   0                  0                0                  1 ( 0.00%)         0            0                   args[t].source = source;
+         1 ( 0.00%) 0          0                   0                  0                0                  1 ( 0.00%)         0            0                   args[t].delta2 = delta2;
+         2 ( 0.00%) 1 ( 0.05%) 1 ( 0.05%)          1 ( 0.00%)         0                0                  1 ( 0.00%)         0            0                   args[t].barrier = &barrier;
+         1 ( 0.00%) 0          0                   0                  0                0                  1 ( 0.00%)         0            0                   args[t].blocks = NULL;      // will set to per-thread array below
+         1 ( 0.00%) 0          0                   0                  0                0                  1 ( 0.00%)         0            0                   args[t].block_start = 0;
+         .          .          .                   .                  .                .                  .                  .            .                   args[t].block_end = 0;
+         1 ( 0.00%) 0          0                   0                  0                0                  1 ( 0.00%)         0            0                   args[t].debug = debug;
+         .          .          .                   .                  .                .                  .                  .            .               }
+         .          .          .                   .                  .                .                  .                  .            .           
+         .          .          .                   .                  .                .                  .                  .            .               /* 1) count how many blocks each thread will get (round-robin) */
+         4 ( 0.00%) 1 ( 0.05%) 1 ( 0.05%)          1 ( 0.00%)         0                0                  2 ( 0.00%)         0            0               int *counts = calloc((size_t)num_threads, sizeof(int));
+         2 ( 0.00%) 0          0                   0                  0                0                  0                  0            0               if (!counts) { fprintf(stderr, "alloc failed\n"); exit(EXIT_FAILURE); }
+       449 ( 0.00%) 2 ( 0.10%) 2 ( 0.10%)          1 ( 0.00%)         0                0                  0                  0            0               for (int b = 0; b < block_count; ++b) {
+     1,425 ( 0.00%) 6 ( 0.30%) 6 ( 0.30%)        356 ( 0.00%)         0                0                  0                  0            0                   counts[b % num_threads] += 1;
+         .          .          .                   .                  .                .                  .                  .            .               }
+         .          .          .                   .                  .                .                  .                  .            .           
+         .          .          .                   .                  .                .                  .                  .            .               /* 2) allocate per-thread block arrays */
+         3 ( 0.00%) 1 ( 0.05%) 1 ( 0.05%)          1 ( 0.00%)         0                0                  2 ( 0.00%)         0            0               Block **thread_blocks = malloc(sizeof(Block*) * (size_t)num_threads);
+         2 ( 0.00%) 0          0                   0                  0                0                  0                  0            0               if (!thread_blocks) { fprintf(stderr, "alloc failed\n"); exit(EXIT_FAILURE); }
+        18 ( 0.00%) 1 ( 0.05%) 1 ( 0.05%)          3 ( 0.00%)         0                0                  0                  0            0               for (int t = 0; t < num_threads; ++t) {
+         3 ( 0.00%) 1 ( 0.05%) 1 ( 0.05%)          1 ( 0.00%)         0                0                  0                  0            0                   if (counts[t] > 0) {
+         4 ( 0.00%) 1 ( 0.05%) 1 ( 0.05%)          0                  0                0                  2 ( 0.00%)         0            0                       thread_blocks[t] = malloc(sizeof(Block) * (size_t)counts[t]);
+         2 ( 0.00%) 0          0                   0                  0                0                  0                  0            0                       if (!thread_blocks[t]) { fprintf(stderr, "alloc failed\n"); exit(EXIT_FAILURE); }
+         .          .          .                   .                  .                .                  .                  .            .                   } else {
+         .          .          .                   .                  .                .                  .                  .            .                       thread_blocks[t] = NULL;
+         .          .          .                   .                  .                .                  .                  .            .                   }
+         .          .          .                   .                  .                .                  .                  .            .               }
+         .          .          .                   .                  .                .                  .                  .            .           
+         .          .          .                   .                  .                .                  .                  .            .               /* 3) fill them (round-robin) */
+         4 ( 0.00%) 1 ( 0.05%) 1 ( 0.05%)          1 ( 0.00%)         0                0                  1 ( 0.00%)         0            0               int *fill_idx = calloc((size_t)num_threads, sizeof(int));
+         2 ( 0.00%) 0          0                   0                  0                0                  0                  0            0               if (!fill_idx) { fprintf(stderr, "alloc failed\n"); exit(EXIT_FAILURE); }
+       867 ( 0.00%) 3 ( 0.15%) 3 ( 0.15%)          2 ( 0.00%)         0                0                  0                  0            0               for (int b = 0; b < block_count; ++b) {
+       855 ( 0.00%) 0          0                   0                  0                0                  0                  0            0                   int t = b % num_threads;
+     4,115 ( 0.00%) 1 ( 0.05%) 1 ( 0.05%)      1,373 ( 0.00%)         0                0              1,029 ( 0.00%)       127 ( 0.01%) 127 ( 0.05%)          thread_blocks[t][ fill_idx[t]++ ] = blocks[b];
+         .          .          .                   .                  .                .                  .                  .            .               }
+         .          .          .                   .                  .                .                  .                  .            .           
+         .          .          .                   .                  .                .                  .                  .            .               /* 4) point each thread at its array (worker expects blocks[] and indices) */
+        13 ( 0.00%) 1 ( 0.05%) 1 ( 0.05%)          2 ( 0.00%)         0                0                  0                  0            0               for (int t = 0; t < num_threads; ++t) {
+        10 ( 0.00%) 2 ( 0.10%) 2 ( 0.10%)          3 ( 0.00%)         0                0                  1 ( 0.00%)         0            0                   args[t].blocks = thread_blocks[t];
+         1 ( 0.00%) 0          0                   0                  0                0                  1 ( 0.00%)         0            0                   args[t].block_start = 0;
+         3 ( 0.00%) 0          0                   2 ( 0.00%)         0                0                  1 ( 0.00%)         0            0                   args[t].block_end   = counts[t]; /* may be 0 */
+         .          .          .                   .                  .                .                  .                  .            .               }
+         .          .          .                   .                  .                .                  .                  .            .           
+         .          .          .                   .                  .                .                  .                  .            .               /* free helper fill_idx (keep counts, thread_blocks for later cleanup) */
+         1 ( 0.00%) 1 ( 0.05%) 1 ( 0.05%)          0                  0                0                  1 ( 0.00%)         0            0               free(fill_idx);
+         .          .          .                   .                  .                .                  .                  .            .           
+         2 ( 0.00%) 1 ( 0.05%) 1 ( 0.05%)          1 ( 0.00%)         0                0                  0                  0            0               if (debug) {
+         3 ( 0.00%) 2 ( 0.10%) 2 ( 0.10%)          2 ( 0.00%)         0                0                  0                  0            0                   for (int t=0; t<num_threads; ++t) {
+         .          .          .                   .                  .                .                  .                  .            .                       printf("thread %d: blocks=%d\n", t, counts[t]);
+         .          .          .                   .                  .                .                  .                  .            .                   }
+         .          .          .                   .                  .                .                  .                  .            .               }
+         .          .          .                   .                  .                .                  .                  .            .           
+         .          .          .                   .                  .                .                  .                  .            .               // Launch threads
+         7 ( 0.00%) 1 ( 0.05%) 1 ( 0.05%)          3 ( 0.00%)         0                0                  1 ( 0.00%)         0            0               for (int i=0;i<num_threads;i++) {
+        11 ( 0.00%) 0          0                   2 ( 0.00%)         0                0                  2 ( 0.00%)         0            0                   if (pthread_create(&threads[i],NULL,&worker,&args[i])!=0) {
+         .          .          .                   .                  .                .                  .                  .            .                       fprintf (stderr, "Error creating worker thread! #%i\n", i);
+         .          .          .                   .                  .                .                  .                  .            .                       // Cleanup
+         .          .          .                   .                  .                .                  .                  .            .                       for (int j = 0; j < i; ++j) pthread_join(threads[j], NULL);
+         .          .          .                   .                  .                .                  .                  .            .                       pthread_barrier_destroy(&barrier);
+         .          .          .                   .                  .                .                  .                  .            .                       free(threads); free(args);
+         .          .          .                   .                  .                .                  .                  .            .                       free(curr); free(next);
+         .          .          .                   .                  .                .                  .                  .            .                       exit (EXIT_FAILURE);
+         .          .          .                   .                  .                .                  .                  .            .                   }
+         .          .          .                   .                  .                .                  .                  .            .               }
+         .          .          .                   .                  .                .                  .                  .            .           
+         .          .          .                   .                  .                .                  .                  .            .               // Wait for threads to finish
+         3 ( 0.00%) 0          0                   0                  0                0                  0                  0            0               for (int i = 0; i < num_threads; i++) {
+         7 ( 0.00%) 1 ( 0.05%) 1 ( 0.05%)          3 ( 0.00%)         0                0                  1 ( 0.00%)         0            0                   pthread_join(threads[i], NULL);
+         .          .          .                   .                  .                .                  .                  .            .               }
+         .          .          .                   .                  .                .                  .                  .            .           
+         .          .          .                   .                  .                .                  .                  .            .               /* cleanup per-thread block arrays */
+         3 ( 0.00%) 0          0                   0                  0                0                  0                  0            0               for (int t = 0; t < num_threads; ++t) {
+         6 ( 0.00%) 2 ( 0.10%) 2 ( 0.10%)          3 ( 0.00%)         2 ( 0.00%)       1 ( 0.00%)         1 ( 0.00%)         0            0                   free(thread_blocks[t]);  /* safe if NULL */
+         .          .          .                   .                  .                .                  .                  .            .               }
+         2 ( 0.00%) 2 ( 0.10%) 2 ( 0.10%)          1 ( 0.00%)         0                0                  1 ( 0.00%)         0            0               free(thread_blocks);
+         2 ( 0.00%) 0          0                   1 ( 0.00%)         0                0                  1 ( 0.00%)         0            0               free(counts);
+         2 ( 0.00%) 0          0                   0                  0                0                  1 ( 0.00%)         0            0               free(blocks); /* you still own the original blocks[] array */
+         .          .          .                   .                  .                .                  .                  .            .           
+         .          .          .                   .                  .                .                  .                  .            .               // Cleanup
+         2 ( 0.00%) 0          0                   1 ( 0.00%)         0                0                  1 ( 0.00%)         0            0               pthread_barrier_destroy(&barrier);
+         2 ( 0.00%) 0          0                   1 ( 0.00%)         0                0                  1 ( 0.00%)         0            0               free(threads);
+         2 ( 0.00%) 0          0                   1 ( 0.00%)         0                0                  1 ( 0.00%)         0            0               free(args);
+         .          .          .                   .                  .                .                  .                  .            .           
+         .          .          .                   .                  .                .                  .                  .            .               // Free one of the buffers and return the correct answer in the other.
+         .          .          .                   .                  .                .                  .                  .            .               // The caller is now responsible for free'ing the returned pointer.
+         2 ( 0.00%) 1 ( 0.05%) 1 ( 0.05%)          1 ( 0.00%)         0                0                  1 ( 0.00%)         0            0               free (next);
+         .          .          .                   .                  .                .                  .                  .            .           
+         2 ( 0.00%) 0          0                   1 ( 0.00%)         0                0                  0                  0            0               if (debug)
+         .          .          .                   .                  .                .                  .                  .            .               {
+         .          .          .                   .                  .                .                  .                  .            .                   printf ("Finished solving.\n");
+         .          .          .                   .                  .                .                  .                  .            .               }
+         .          .          .                   .                  .                .                  .                  .            .           
+         1 ( 0.00%) 0          0                   1 ( 0.00%)         0                0                  0                  0            0               return curr;
+        13 ( 0.00%) 1 ( 0.05%) 1 ( 0.05%)         10 ( 0.00%)         1 ( 0.00%)       1 ( 0.00%)         0                  0            0           }
+
+--------------------------------------------------------------------------------
+The following files chosen for auto-annotation could not be found:
+--------------------------------------------------------------------------------
+  ./debug/./debug/printf_chk.c
+  ./libio/./libio/fileops.c
+  ./libio/./libio/genops.c
+  ./libio/./libio/libioP.h
+  ./stdio-common/../libio/libioP.h
+  ./stdio-common/./stdio-common/printf-parse.h
+  ./stdio-common/./stdio-common/printf_fp.c
+  ./stdio-common/./stdio-common/vfprintf-internal.c
+  ./stdlib/../sysdeps/ieee754/dbl-64/dbl2mpn.c
+  ./stdlib/../sysdeps/x86_64/lshift.S
+  ./stdlib/../sysdeps/x86_64/mul_1.S
+  ./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S
+  ./string/../sysdeps/x86_64/multiarch/memset-vec-unaligned-erms.S
+  ./string/../sysdeps/x86_64/multiarch/strchr-avx2.S
+  ./string/../sysdeps/x86_64/multiarch/strlen-avx2.S
+
+--------------------------------------------------------------------------------
+Ir                  I1mr         ILmr         Dr                  D1mr               DLmr             Dw                  D1mw               DLmw         
+--------------------------------------------------------------------------------
+88,507,941 (69.85%) 125 ( 6.27%) 125 ( 6.35%) 53,558,936 (92.00%) 3,989,906 (99.91%) 129,524 (98.80%) 11,680,884 (37.57%) 1,829,691 (87.60%) 616 ( 0.24%)  events annotated
+

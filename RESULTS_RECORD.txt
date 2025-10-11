@@ -833,3 +833,76 @@ So if your thread reads sequentially (i++, contiguous in memory), the CPU stream
 But when you jump by large strides (like ±n or ±n²), the prefetcher can’t predict it — each access causes a new fetch from slower caches or RAM.
 
 
+TILING AND CACHE GRIND
+this is the valgrind output for tile size 48
+valgrind --tool=cachegrind --cache-sim=yes ./poisson -n 101 -i 10
+
+==67835== 
+==67835== I   refs:      95,312,144
+==67835== I1  misses:         1,971
+==67835== LLi misses:         1,948
+==67835== I1  miss rate:       0.00%
+==67835== LLi miss rate:       0.00%
+==67835== 
+==67835== D   refs:      71,426,058  (45,462,621 rd   + 25,963,437 wr)
+==67835== D1  misses:     7,628,374  ( 5,561,846 rd   +  2,066,528 wr)
+==67835== LLd misses:       390,433  (   131,173 rd   +    259,260 wr)
+==67835== D1  miss rate:       10.7% (      12.2%     +        8.0%  )
+==67835== LLd miss rate:        0.5% (       0.3%     +        1.0%  )
+==67835== 
+==67835== LL refs:        7,630,345  ( 5,563,817 rd   +  2,066,528 wr)
+==67835== LL misses:        392,381  (   133,121 rd   +    259,260 wr)
+==67835== LL miss rate:         0.2% (       0.1%     +        1.0%  )
+
+
+and this is the output for tile size 16
+
+==67922== 
+==67922== I   refs:      126,714,042
+==67922== I1  misses:          1,994
+==67922== LLi misses:          1,970
+==67922== I1  miss rate:        0.00%
+==67922== LLi miss rate:        0.00%
+==67922== 
+==67922== D   refs:       89,310,736  (58,218,441 rd   + 31,092,295 wr)
+==67922== D1  misses:      6,082,106  ( 3,993,502 rd   +  2,088,604 wr)
+==67922== LLd misses:        390,523  (   131,092 rd   +    259,431 wr)
+==67922== D1  miss rate:         6.8% (       6.9%     +        6.7%  )
+==67922== LLd miss rate:         0.4% (       0.2%     +        0.8%  )
+==67922== 
+==67922== LL refs:         6,084,100  ( 3,995,496 rd   +  2,088,604 wr)
+==67922== LL misses:         392,493  (   133,062 rd   +    259,431 wr)
+==67922== LL miss rate:          0.2% (       0.1%     +        0.8%  )
+
+Quick interpretation of the Cachegrind outputs
+
+You provided Cachegrind for the same problem with two tile sizes (T=48 and T=16):
+
+Key numbers (abridged):
+
+T=48
+
+D refs: 71,426,058
+
+D1 misses: 7,628,374 (D1 miss rate ≈ 10.7%)
+
+LLd misses: 390,433 (LL miss rate ≈ 0.5%)
+
+T=16
+
+D refs: 89,310,736
+
+D1 misses: 6,082,106 (D1 miss rate ≈ 6.8%)
+
+LLd misses: 390,523 (LL miss rate ≈ 0.4%)
+
+What that means:
+
+L1 (D1) miss rate is higher with T=48 than with T=16, even though total D refs are fewer with T=48. So with T=48 you are getting more L1 pressure / conflict/more bad access patterns per reference.
+
+LLC misses (LLd) are almost identical between the two runs. So neither tiling option is thrashing the LLC — most misses are being satisfied in L2 (or resulting from L1 capacity/conflict).
+
+Because L1 miss rate is higher for T=48, the CPU will stall more often waiting for L2, hurting runtime — that’s consistent with your observed timings.
+
+In short: tiling changed the distribution of memory references so cache behavior shifted (more L1 misses in some T choices). But LLC traffic isn’t hugely different.
+
