@@ -203,8 +203,11 @@ double* run_poisson (int n, double *source, int iterations, int num_threads, flo
 
     double delta2 = delta * delta;
 
-    // pick tile size based on cache, 16 fits L1/L2 well for double arrays
-    int T = 16; if (T > n) T = n;
+    // pick tile size based on cache, 18 fits L1 (48KB) well for double arrays
+    // 63 fits L2 well (2048KB)
+    // Pick even numbers, powers of two or multiples of 8/16.
+    int T = 48;
+    if (T > n) T = n;
 
     // Create blocks
     int max_blocks_est = ((n + T - 1)/T)*((n + T - 1)/T)*((n + T - 1)/T);
