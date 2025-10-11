@@ -3,7 +3,13 @@ all: poisson
 # -g outputs debugging information
 # -Wall enables all warnings
 # -pthread configures threading
-CFLAGS = -g -pg -Wall -pthread -O3 -march=native -funroll-loops -fopenmp
+
+# normal flags + lil optimisation
+CFLAGS = -g -pg -Wall -pthread -O3 -march=native -funroll-loops
+LDFLAGS = -pthread
+
+# optimised flags
+CFLAGS = -O3 -march=native -fno-finite-math-only -ftree-vectorize -funroll-loops -fopt-info-vec-optimized -fopt-info-vec-missed 
 LDFLAGS = -pthread
 
 poisson: main.o poisson.o

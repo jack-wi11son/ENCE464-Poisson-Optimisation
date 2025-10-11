@@ -805,3 +805,31 @@ curr_row[i+1] and curr_jp[i] are accessed sequentially → mostly cache-friendly
 
 curr_km[i] involves accessing a layer far from the current in memory, so it has a lot of misses.
 
+
+CACHE 1D ARRAY Explaination
+
+🧩 2. How the 1D array is loaded into cache
+
+Each CPU core has its own L1 cache and L2 cache (in your i7-13600KF, each P-core has private 1.25 MB L2; the E-cores share one).
+All cores share a unified L3 cache (≈24 MB).
+
+When a thread accesses memory:
+
+The CPU checks if the required memory address is already in L1D.
+
+If yes → L1 hit (fast, ~4 cycles)
+
+If no → goes to L2
+
+L2 is larger but slower (~12 cycles).
+
+If not there either → L3 shared cache (~40–50 cycles)
+
+If still not there → fetch from main memory (~200+ cycles).
+
+The cache controller automatically prefetches nearby memory addresses (spatial locality).
+So if your thread reads sequentially (i++, contiguous in memory), the CPU streams data efficiently.
+
+But when you jump by large strides (like ±n or ±n²), the prefetcher can’t predict it — each access causes a new fetch from slower caches or RAM.
+
+

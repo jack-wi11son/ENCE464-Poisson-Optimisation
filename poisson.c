@@ -1,7 +1,7 @@
 #include <stdbool.h>
 #include <stdlib.h>
 #include <stdio.h>
-
+#include <string.h>
 #include <pthread.h>
 
 /**
@@ -32,9 +32,10 @@ typedef struct {
     int id;
     int n;
     int iterations;
-    double **curr;
-    double **next;
-    double *source;
+    /* pointer-to-pointer where the pointed arrays are restrict-qualified */
+    double * restrict *curr;
+    double * restrict *next;
+    double * restrict source;
     double delta2;
     int k_start;
     int k_end;
@@ -47,8 +48,12 @@ void* worker(void* arg) {
     for (int it = 0; it < a->iterations; it++) {
 
         // Read current pointers for this iteration
-        double *curr = *(a->curr);
-        double *next = *(a->next);
+        // double *curr = *(a->curr);
+        // double *next = *(a->next);
+        // Add restrict
+        double * restrict curr = *(a->curr);
+        double * restrict next = *(a->next);
+
 
         // Ensure curr contains Dirichlet i-boundaries so reads are valid
         for (int j = 0; j < a->n; j++) {
@@ -75,14 +80,17 @@ void* worker(void* arg) {
                 int kp_base = kp_layer + j * a->n;    // base for (k+1, j, i=0) or mirrored
                 int km_base = km_layer + j * a->n;    // base for (k-1, j, i=0) or mirrored
 
-                double *curr_row = curr + base;
-                double *curr_jp = curr + jp_base;
-                double *curr_jm = curr + jm_base;
-                double *curr_kp = curr + kp_base;
-                double *curr_km = curr + km_base;
-                double *next_row = next + base;
+                double * restrict curr_row = curr + base;
+                double * restrict curr_jp  = curr + jp_base;
+                double * restrict curr_jm  = curr + jm_base;
+                double * restrict curr_kp  = curr + kp_base;
+                double * restrict curr_km  = curr + km_base;
+                double * restrict next_row = next + base;
+                const double inv6 = 1.0 / 6.0;
+
+                #pragma GCC ivdep // ignore assumed vector dependencies
                 for (int i = 1; i < a->n-1; ++i) {
-                    next_row[i] = (1.0/6.0) * (
+                    next_row[i] = inv6 * (
                         curr_row[i+1] + 
                         curr_row[i-1] +
                         curr_jp[i] + 
@@ -149,8 +157,26 @@ double* run_poisson (int n, double *source, int iterations, int num_threads, flo
     }
 
     // Allocate some buffers to calculate the solution in
-    double *curr = (double*)calloc(n * n * n, sizeof(double));
-    double *next = (double*)calloc(n * n * n, sizeof(double));
+    // Old
+    //double *curr = (double*)calloc(n * n * n, sizeof(double));
+    //double *next = (double*)calloc(n * n * n, sizeof(double));
+
+    /* allocate 64-byte aligned arrays so SIMD loads/stores can be aligned */
+    double * restrict curr;
+    double * restrict next;
+    size_t elems = (size_t)n * n * n;
+    if (posix_memalign((void**)&curr, 64, elems * sizeof(double)) != 0) {
+        fprintf(stderr, "posix_memalign(curr) failed\n");
+        exit(EXIT_FAILURE);
+    }
+    if (posix_memalign((void**)&next, 64, elems * sizeof(double)) != 0) {
+        free(curr);
+        fprintf(stderr, "posix_memalign(next) failed\n");
+        exit(EXIT_FAILURE);
+    }
+    /* zero them like calloc */
+    memset(curr, 0, elems * sizeof(double));
+    memset(next, 0, elems * sizeof(double));
 
     // Ensure we haven't run out of memory
     if (curr == NULL || next == NULL)

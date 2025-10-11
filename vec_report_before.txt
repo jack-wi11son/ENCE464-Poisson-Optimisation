@@ -1,0 +1,61 @@
+poisson.c:47:25: missed: couldn't vectorize loop
+poisson.c:47:25: missed: not vectorized: loop nest containing two or more consecutive inner loops cannot be vectorized
+poisson.c:101:40: optimized: loop vectorized using 16 byte vectors
+poisson.c:100:27: missed: couldn't vectorize loop
+poisson.c:102:49: missed: not vectorized: not suitable for strided load *_72 = -2.0e+0;
+poisson.c:101:40: missed: couldn't vectorize loop
+poisson.c:102:49: missed: not vectorized: no vectype for stmt: *_72 = -2.0e+0;
+ scalar_type: double
+poisson.c:62:36: missed: couldn't vectorize loop
+poisson.c:62:36: missed: not vectorized: loop nest containing two or more consecutive inner loops cannot be vectorized
+poisson.c:69:31: missed: couldn't vectorize loop
+poisson.c:69:31: missed: not vectorized: control flow in loop.
+poisson.c:84:35: optimized: loop vectorized using 16 byte vectors
+poisson.c:84:35: optimized:  loop versioned for vectorization because of possible aliasing
+poisson.c:69:31: missed: couldn't vectorize loop
+poisson.c:69:31: missed: not vectorized: control flow in loop.
+poisson.c:84:35: optimized: loop vectorized using 16 byte vectors
+poisson.c:84:35: optimized:  loop versioned for vectorization because of possible aliasing
+poisson.c:55:40: optimized: loop vectorized using 16 byte vectors
+poisson.c:54:27: missed: couldn't vectorize loop
+poisson.c:56:48: missed: not vectorized: not suitable for strided load *_8 = -2.0e+0;
+poisson.c:55:40: missed: couldn't vectorize loop
+poisson.c:56:48: missed: not vectorized: no vectype for stmt: *_8 = -2.0e+0;
+ scalar_type: double
+poisson.c:107:9: missed: statement clobbers memory: pthread_barrier_wait (_79);
+poisson.c:116:9: missed: statement clobbers memory: pthread_barrier_wait (_85);
+poisson.c:188:31: missed: couldn't vectorize loop
+poisson.c:188:41: missed: statement clobbers memory: pthread_join (_32, 0B);
+poisson.c:198:23: missed: couldn't vectorize loop
+poisson.c:199:9: missed: statement clobbers memory: pthread_join (_38, 0B);
+poisson.c:167:23: missed: couldn't vectorize loop
+poisson.c:167:23: missed: not vectorized: control flow in loop.
+poisson.c:135:26: missed: statement clobbers memory: threads_51 = malloc (_2);
+poisson.c:136:24: missed: statement clobbers memory: args_53 = malloc (_4);
+poisson.c:138:5: missed: statement clobbers memory: pthread_barrier_init (&barrier, 0B, num_threads.4_5);
+/usr/include/x86_64-linux-gnu/bits/stdio2.h:112:10: missed: statement clobbers memory: __printf_chk (1, "Starting solver with:\nn = %i\niterations = %i\nthreads = %i\ndelta = %f\n", n_57(D), iterations_58(D), num_threads_48(D), _6);
+poisson.c:152:29: missed: statement clobbers memory: _10 = calloc (_9, 8);
+poisson.c:153:29: missed: statement clobbers memory: _11 = calloc (_9, 8);
+poisson.c:199:9: missed: statement clobbers memory: pthread_join (_38, 0B);
+poisson.c:203:5: missed: statement clobbers memory: pthread_barrier_destroy (&barrier);
+poisson.c:204:5: missed: statement clobbers memory: free (threads_51);
+poisson.c:205:5: missed: statement clobbers memory: free (args_53);
+poisson.c:209:5: missed: statement clobbers memory: free (next.11_39);
+/usr/include/x86_64-linux-gnu/bits/stdio2.h:112:10: missed: statement clobbers memory: __builtin_puts (&"Finished solving."[0]);
+poisson.c:184:13: missed: statement clobbers memory: _27 = pthread_create (_26, 0B, worker, _19);
+/usr/include/x86_64-linux-gnu/bits/stdio2.h:105:10: missed: statement clobbers memory: __fprintf_chk (stderr.8_28, 1, "Error creating worker thread! #%i\n", i_107);
+poisson.c:188:41: missed: statement clobbers memory: pthread_join (_32, 0B);
+poisson.c:189:13: missed: statement clobbers memory: pthread_barrier_destroy (&barrier);
+poisson.c:190:13: missed: statement clobbers memory: free (threads_51);
+poisson.c:190:28: missed: statement clobbers memory: free (args_53);
+poisson.c:191:13: missed: statement clobbers memory: free (curr.9_33);
+poisson.c:191:25: missed: statement clobbers memory: free (next.10_34);
+poisson.c:192:13: missed: statement clobbers memory: exit (1);
+/usr/include/x86_64-linux-gnu/bits/stdio2.h:105:10: missed: statement clobbers memory: __fprintf_chk (stderr.7_15, 1, "Error: ran out of memory when trying to allocate %i sized cube\n", n_57(D));
+poisson.c:159:9: missed: statement clobbers memory: exit (1);
+poisson.c:170:20: optimized: basic block part vectorized using 16 byte vectors
+poisson.c:180:25: optimized: basic block part vectorized using 16 byte vectors
+poisson.c:173:22: optimized: basic block part vectorized using 16 byte vectors
+/usr/bin/ld: /usr/lib/gcc/x86_64-linux-gnu/11/../../../x86_64-linux-gnu/Scrt1.o: in function `_start':
+(.text+0x1b): undefined reference to `main'
+collect2: error: ld returned 1 exit status
