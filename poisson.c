@@ -206,7 +206,7 @@ double* run_poisson (int n, double *source, int iterations, int num_threads, flo
     // pick tile size based on cache, 18 fits L1 (48KB) well for double arrays
     // 63 fits L2 well (2048KB)
     // Pick even numbers, powers of two or multiples of 8/16.
-    int T = 16;
+    int T = 64;
     if (T > n) T = n;
 
     // Create blocks
@@ -270,11 +270,16 @@ double* run_poisson (int n, double *source, int iterations, int num_threads, flo
         thread_blocks[t][ fill_idx[t]++ ] = blocks[b];
     }
 
-    /* 4) point each thread at its array (worker expects blocks[] and indices) */
+    // After filling blocks[], block_count set
+    int base_per = block_count / num_threads;
+    int rem = block_count % num_threads;
+    int idx = 0;
     for (int t = 0; t < num_threads; ++t) {
-        args[t].blocks = thread_blocks[t];
-        args[t].block_start = 0;
-        args[t].block_end   = counts[t]; /* may be 0 */
+        int cnt = base_per + (t < rem ? 1 : 0);
+        args[t].blocks = blocks;          // point to same big array
+        args[t].block_start = idx;
+        args[t].block_end   = idx + cnt;
+        idx += cnt;
     }
 
     /* free helper fill_idx (keep counts, thread_blocks for later cleanup) */
