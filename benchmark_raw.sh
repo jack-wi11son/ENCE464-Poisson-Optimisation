@@ -4,14 +4,14 @@
 make clean && make
 
 # Configs
-Ns=(501)
+Ns=(901)
 ITERS=(100)
 THREADS=(6 6 6)
 
 # Output file
 OUTFILE="results.txt"
 echo "N,Iterations,Threads,Runtime(s),Block size" > "$OUTFILE"
-b=64
+b=48
 # Loop over combinations
 for n in "${Ns[@]}"; do
   for it in "${ITERS[@]}"; do

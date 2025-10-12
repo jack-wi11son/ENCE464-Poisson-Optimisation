@@ -971,7 +971,7 @@ Yep — that matches what your numbers are showing. Let’s break it down:
 
 For N=501:
 
-Tiling with block size 48 is clearly faster (~8.38 s) than k-slicing (~7.95 s). Wait, actually k-slice is slightly faster here (~7.95 s vs 8.38 s). So tiling doesn’t help much at this smaller size.
+Tiling with block size 48 is clearly slower (~8.38 s) than k-slicing (~7.95 s). k-slice is slightly faster here (~7.95 s vs 8.38 s). So tiling doesn’t help much at this smaller size.
 
 For N=801:
 
