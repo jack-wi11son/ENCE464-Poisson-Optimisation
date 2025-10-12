@@ -35,7 +35,7 @@ plt.xticks([100,200,300,400,500,600,700,800,900], labels=[100,200,300,400,500,60
 
 plt.xlabel("Problem size N")
 plt.ylabel("Runtime (s)")
-plt.title("Poisson Solver: Tiling vs K-slice (log-log scale)")
+plt.title("Poisson Solver: Tiling vs K-slice (log-log scale) (Tile size = 48)")
 plt.grid(True, linestyle='--', alpha=0.5)
 plt.legend()
 plt.tight_layout()
