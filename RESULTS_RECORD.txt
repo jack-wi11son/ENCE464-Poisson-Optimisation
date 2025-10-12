@@ -874,6 +874,25 @@ and this is the output for tile size 16
 ==67922== LL misses:         392,493  (   133,062 rd   +    259,431 wr)
 ==67922== LL miss rate:          0.2% (       0.1%     +        0.8%  )
 
+K slicing output:
+==83153== 
+==83153== I   refs:      209,417,774
+==83153== I1  misses:          1,805
+==83153== LLi misses:          1,778
+==83153== I1  miss rate:        0.00%
+==83153== LLi miss rate:        0.00%
+==83153== 
+==83153== D   refs:      105,838,669  (76,206,016 rd   + 29,632,653 wr)
+==83153== D1  misses:      6,701,504  ( 5,132,088 rd   +  1,569,416 wr)
+==83153== LLd misses:        389,342  (   130,646 rd   +    258,696 wr)
+==83153== D1  miss rate:         6.3% (       6.7%     +        5.3%  )
+==83153== LLd miss rate:         0.4% (       0.2%     +        0.9%  )
+==83153== 
+==83153== LL refs:         6,703,309  ( 5,133,893 rd   +  1,569,416 wr)
+==83153== LL misses:         391,120  (   132,424 rd   +    258,696 wr)
+==83153== LL miss rate:          0.1% (       0.0%     +        0.9%  )
+
+
 Quick interpretation of the Cachegrind outputs
 
 You provided Cachegrind for the same problem with two tile sizes (T=48 and T=16):
