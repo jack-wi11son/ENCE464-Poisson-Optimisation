@@ -1,3 +1,5 @@
+CFLAGS = -g -pg -Wall -pthread -O3 -march=native -funroll-loops -fno-finite-math-only -ftree-vectorize
+LDFLAGS = -pthread
 N,Iterations,Threads,Runtime(s),Block size
 101,  100,  6,  .042043309, 48
 101,  100,  6,  .041678716, 48
