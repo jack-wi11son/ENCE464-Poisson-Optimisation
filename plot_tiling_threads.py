@@ -7,7 +7,7 @@ import numpy as np
 df = pd.read_csv("results_Block_Size.csv")  # Make sure the CSV has headers: N,Iterations,Threads,Runtime_s,Block_size
 
 # --- Plot ---
-plt.figure(figsize=(10,6))
+plt.figure(figsize=(6,4))
 
 block_sizes = sorted(df['Block size'].unique())
 colors = cm.viridis(np.linspace(0, 1, len(block_sizes)))  # Linear color mapping
@@ -26,7 +26,7 @@ plt.tight_layout()
 
 
 
-plt.figure(figsize=(10,6))
+plt.figure(figsize=(6,4))
 
 threads_list = sorted(df['Threads'].unique())
 colors = cm.viridis(np.linspace(0, 1, len(threads_list)))  # Linear color mapping

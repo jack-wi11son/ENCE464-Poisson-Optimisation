@@ -1,0 +1,13 @@
+label,flags,median_seconds,min_seconds,max_seconds,repeats,N,iterations,threads,pinned,date
+O0,-O0 -march=native -Wall -pthread,8.060000,8.020000,8.150000,5,401,100,6,0,2025-10-13T10:36:33.149346
+O1,-O1 -march=native -Wall -pthread,5.310000,5.280000,5.360000,5,401,100,6,0,2025-10-13T10:36:33.149354
+O2,-O2 -march=native -Wall -pthread,5.300000,5.290000,5.370000,5,401,100,6,0,2025-10-13T10:36:33.149356
+O3,-O3 -march=native -Wall -pthread,4.400000,4.360000,4.440000,5,401,100,6,0,2025-10-13T10:36:33.149358
+Ofast,-Ofast -march=native -Wall -pthread,4.410000,4.360000,4.510000,5,401,100,6,0,2025-10-13T10:36:33.149360
+O3-unroll,-O3 -funroll-loops -march=native -Wall -pthread,4.460000,4.420000,4.490000,5,401,100,6,0,2025-10-13T10:36:33.149362
+O3-no-unroll,-O3 -fno-unroll-loops -march=native -Wall -pthread,4.440000,4.370000,4.680000,5,401,100,6,0,2025-10-13T10:36:33.149363
+O3-vectorize,-O3 -ftree-vectorize -march=native -Wall -pthread,4.430000,4.380000,4.490000,5,401,100,6,0,2025-10-13T10:36:33.149365
+O3-no-vectorize,-O3 -fno-tree-vectorize -march=native -Wall -pthread,5.330000,5.300000,5.350000,5,401,100,6,0,2025-10-13T10:36:33.149367
+O3-strict-math,-O3 -fno-fast-math -march=native -Wall -pthread,4.390000,4.370000,4.400000,5,401,100,6,0,2025-10-13T10:36:33.149369
+Ofast-fastmath,-Ofast -ffast-math -march=native -Wall -pthread,4.380000,4.370000,4.420000,5,401,100,6,0,2025-10-13T10:36:33.149370
+O3-safe-math,-O3 -fno-finite-math-only -march=native -Wall -pthread,4.400000,4.390000,4.440000,5,401,100,6,0,2025-10-13T10:36:33.149372

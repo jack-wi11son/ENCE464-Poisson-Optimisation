@@ -4,7 +4,7 @@ import matplotlib.cm as cm
 import numpy as np
 
 # --- Load CSV file ---
-df = pd.read_csv("results_kslice_threads.csv")  # Columns: N,Iterations,Threads,Runtime(s)
+df = pd.read_csv("results_threads_401.csv")  # Columns: N,Iterations,Threads,Runtime(s)
 
 # --- Get unique problem sizes ---
 problem_sizes = sorted(df['N'].unique())
@@ -19,7 +19,7 @@ for N, color in zip(problem_sizes, colors):
 
 plt.xlabel("Threads")
 plt.ylabel("Runtime (s)")
-plt.yscale('log')
+
 plt.title("Poisson Solver Runtime vs Threads")
 plt.xticks(range(0, 22, 2))  # Threads from 0 to 20, step 2
 plt.grid(True, linestyle='--', alpha=0.5)

@@ -1,0 +1,12 @@
+{"label":"O0","flags":"-O0 -march=native -Wall -pthread","ok":true,"times":[8.02,8.06,8.07,8.15,8.04]}
+{"label":"O1","flags":"-O1 -march=native -Wall -pthread","ok":true,"times":[5.34,5.28,5.31,5.28,5.36]}
+{"label":"O2","flags":"-O2 -march=native -Wall -pthread","ok":true,"times":[5.37,5.30,5.37,5.30,5.29]}
+{"label":"O3","flags":"-O3 -march=native -Wall -pthread","ok":true,"times":[4.36,4.37,4.44,4.42,4.40]}
+{"label":"Ofast","flags":"-Ofast -march=native -Wall -pthread","ok":true,"times":[4.41,4.37,4.36,4.51,4.42]}
+{"label":"O3-unroll","flags":"-O3 -funroll-loops -march=native -Wall -pthread","ok":true,"times":[4.47,4.45,4.46,4.49,4.42]}
+{"label":"O3-no-unroll","flags":"-O3 -fno-unroll-loops -march=native -Wall -pthread","ok":true,"times":[4.37,4.42,4.44,4.68,4.55]}
+{"label":"O3-vectorize","flags":"-O3 -ftree-vectorize -march=native -Wall -pthread","ok":true,"times":[4.49,4.44,4.38,4.38,4.43]}
+{"label":"O3-no-vectorize","flags":"-O3 -fno-tree-vectorize -march=native -Wall -pthread","ok":true,"times":[5.32,5.35,5.34,5.33,5.30]}
+{"label":"O3-strict-math","flags":"-O3 -fno-fast-math -march=native -Wall -pthread","ok":true,"times":[4.40,4.40,4.39,4.37,4.37]}
+{"label":"Ofast-fastmath","flags":"-Ofast -ffast-math -march=native -Wall -pthread","ok":true,"times":[4.42,4.39,4.38,4.38,4.37]}
+{"label":"O3-safe-math","flags":"-O3 -fno-finite-math-only -march=native -Wall -pthread","ok":true,"times":[4.44,4.42,4.39,4.40,4.40]}
