@@ -3,7 +3,7 @@ import matplotlib.pyplot as plt
 import matplotlib.cm as cm
 import numpy as np
 import matplotlib.ticker as mticker
-
+ 
 # --- Load CSV files ---
 tiling_csv = "results_101_901_6t_tiling.csv"  # <-- replace with your tiling CSV
 kslice_csv = "results_101_901_6t_kslice.csv"  # <-- replace with your k-slice CSV
