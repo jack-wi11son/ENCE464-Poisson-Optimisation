@@ -2,6 +2,8 @@
 
 status=0
 
+make clean && make
+
 if ./poisson -n 7 -i 300  | cmp reference/7.txt; then
     echo "n= 7 i=300 correct"
 else

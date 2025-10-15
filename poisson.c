@@ -1,7 +1,7 @@
 #include <stdbool.h>
 #include <stdlib.h>
 #include <stdio.h>
-
+#include <string.h>
 #include <pthread.h>
 
 /**
@@ -32,9 +32,9 @@ typedef struct {
     int id;
     int n;
     int iterations;
-    double **curr;
-    double **next;
-    double *source;
+    double *restrict *curr;
+    double *restrict *next;
+    double *restrict source;
     double delta2;
     int k_start;
     int k_end;
@@ -43,7 +43,7 @@ typedef struct {
 
 // Thread worker function
 void* worker(void* arg) {
-    ThreadArgs* a = (ThreadArgs*)arg;
+    ThreadArgs* restrict a = (ThreadArgs*)arg;
     const double sixth = 1.0 / 6.0;
     const double delta2 = a->delta2;
     const double *src = a->source;
