@@ -44,6 +44,10 @@ typedef struct {
 // Thread worker function
 void* worker(void* arg) {
     ThreadArgs* a = (ThreadArgs*)arg;
+    const double sixth = 1.0 / 6.0;
+    const double delta2 = a->delta2;
+    const double *src = a->source;
+
     for (int it = 0; it < a->iterations; it++) {
 
         // Read current pointers for this iteration
@@ -81,16 +85,14 @@ void* worker(void* arg) {
                 double *curr_kp = curr + kp_base;
                 double *curr_km = curr + km_base;
                 double *next_row = next + base;
-                for (int i = 1; i < a->n-1; ++i) {
-                    next_row[i] = (1.0/6.0) * (
-                        curr_row[i+1] + 
-                        curr_row[i-1] +
-                        curr_jp[i] + 
-                        curr_jm[i] +
-                        curr_kp[i] + 
-                        curr_km[i] -
-                        a->delta2 * 
-                        a->source[base + i]
+                
+                #pragma GCC ivdep
+                for (int i = 1; i < a->n - 1; ++i) {
+                    next_row[i] = sixth * (
+                        curr_row[i+1] + curr_row[i-1] +
+                        curr_jp[i] + curr_jm[i] +
+                        curr_kp[i] + curr_km[i] -
+                        delta2 * src[base + i]
                     );
                 }
             }
@@ -150,8 +152,22 @@ double* run_poisson (int n, double *source, int iterations, int num_threads, flo
     }
 
     // Allocate some buffers to calculate the solution in
-    double *curr = (double*)calloc(n * n * n, sizeof(double));
-    double *next = (double*)calloc(n * n * n, sizeof(double));
+    double * restrict curr;
+    double * restrict next;
+    size_t elems = (size_t)n * n * n;
+    if (posix_memalign((void**)&curr, 64, elems * sizeof(double)) != 0) {
+        fprintf(stderr, "posix_memalign(curr) failed\n");
+        exit(EXIT_FAILURE);
+    }
+    if (posix_memalign((void**)&next, 64, elems * sizeof(double)) != 0) {
+        free(curr);
+        fprintf(stderr, "posix_memalign(next) failed\n");
+        exit(EXIT_FAILURE);
+    }
+    /* zero them like calloc */
+    memset(curr, 0, elems * sizeof(double));
+    memset(next, 0, elems * sizeof(double));
+
 
     // Ensure we haven't run out of memory
     if (curr == NULL || next == NULL)
