@@ -133,7 +133,6 @@ void* worker(void* arg) {
  */
 double* run_poisson (int n, double *source, int iterations, int num_threads, float delta, bool debug)
 {
-    num_threads = 6;
     /* Prepare threading */
     pthread_t *threads = malloc(sizeof(pthread_t) * num_threads);
     ThreadArgs *args = malloc(sizeof(ThreadArgs) * num_threads);

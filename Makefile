@@ -3,8 +3,8 @@ all: poisson
 # -g outputs debugging information
 # -Wall enables all warnings
 # -pthread configures threading
-CFLAGS = -O3 -march=native -funroll-loops -ffast-math -ftree-vectorize -fopenmp -pthread
-LDFLAGS = -fopenmp -pthread
+CFLAGS = -O3 -march=native -funroll-loops -ffast-math -ftree-vectorize -pthread
+LDFLAGS = -pthread
 
 poisson: main.o poisson.o
 	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
