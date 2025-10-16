@@ -5,8 +5,8 @@ make clean && make
 
 # Configs
 Ns=(401)
-ITERS=(100)
-THREADS=(4 4 6 6)
+ITERS=(350)
+THREADS=(6 12)
 
 # Output file
 OUTFILE="results.txt"
@@ -20,7 +20,7 @@ for n in "${Ns[@]}"; do
 
       # Run your program and measure time
       START=$(date +%s.%N)
-      ./poisson -n "$n" -i "$it" -t "$t" > /dev/null
+      taskset -c 0-11 ./poisson -n "$n" -i "$it" -t "$t" > /dev/null
       END=$(date +%s.%N)
 
       # Compute runtime

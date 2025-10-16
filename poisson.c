@@ -47,7 +47,9 @@ void* worker(void* arg) {
     const double sixth = 1.0 / 6.0;
     const double delta2 = a->delta2;
     const double *src = a->source;
-
+    const int n = a->n;
+    const int n2 = n * n;
+    
     for (int it = 0; it < a->iterations; it++) {
 
         // Read current pointers for this iteration
@@ -55,29 +57,29 @@ void* worker(void* arg) {
         double *next = *(a->next);
 
         // Ensure curr contains Dirichlet i-boundaries so reads are valid
-        for (int j = 0; j < a->n; j++) {
+        for (int j = 0; j < n; j++) {
             for (int k = a->k_start; k < a->k_end; k++) {
-                curr[(k*a->n + j)*a->n + 0]    = -2.0; // i = 0
-                curr[(k*a->n + j)*a->n + a->n-1] =  1.0; // i = n-1
+                curr[(k*n + j)*n + 0]    = -2.0; // i = 0
+                curr[(k*n + j)*n + n-1] =  1.0; // i = n-1
             }
         }
 
         // Update all non-Dirichlet nodes (i in 1..n-2), handling Neumann by mirroring
         for (int k = a->k_start; k < a->k_end; k++) {
-            int kn = k * a->n * a->n;
+            int kn = k * n2;
 
             /* layer base for k+1 and k-1 (mirrored at boundaries) */
-            int kp_layer = (k < a->n - 1) ? (k + 1) * a->n * a->n : (k - 1) * a->n * a->n;
-            int km_layer = (k > 0)     ? (k - 1) * a->n * a->n : (k + 1) * a->n * a->n;
+            int kp_layer = (k < n - 1) ? (k + 1) * n2 : (k - 1) * n2;
+            int km_layer = (k > 0)     ? (k - 1) * n2 : (k + 1) * n2;
 
-            for (int j = 0; j < a->n; j++) {
-                int base = kn + j * a->n;             // base index for (k,j,i=0)
-                int jp_base = (j < a->n - 1) ? base + a->n : base - a->n; // (k, j+1) or mirror
-                int jm_base = (j > 0)     ? base - a->n : base + a->n; // (k, j-1) or mirror
+            for (int j = 0; j < n; j++) {
+                int base = kn + j * n;             // base index for (k,j,i=0)
+                int jp_base = (j < n - 1) ? base + n : base - n; // (k, j+1) or mirror
+                int jm_base = (j > 0)     ? base - n : base + n; // (k, j-1) or mirror
 
                 /* IMPORTANT: add j*n to layer bases to get the correct row in the neighbour layer */
-                int kp_base = kp_layer + j * a->n;    // base for (k+1, j, i=0) or mirrored
-                int km_base = km_layer + j * a->n;    // base for (k-1, j, i=0) or mirrored
+                int kp_base = kp_layer + j * n;    // base for (k+1, j, i=0) or mirrored
+                int km_base = km_layer + j * n;    // base for (k-1, j, i=0) or mirrored
 
                 double *curr_row = curr + base;
                 double *curr_jp = curr + jp_base;
@@ -87,7 +89,7 @@ void* worker(void* arg) {
                 double *next_row = next + base;
                 
                 #pragma GCC ivdep
-                for (int i = 1; i < a->n - 1; ++i) {
+                for (int i = 1; i < n - 1; ++i) {
                     next_row[i] = sixth * (
                         curr_row[i+1] + curr_row[i-1] +
                         curr_jp[i] + curr_jm[i] +
@@ -99,12 +101,12 @@ void* worker(void* arg) {
         }
 
         // Re-apply Dirichlet to next (keep fixed potentials)
-        for (int j = 0; j < a->n; j++) {
-            for (int k = a->k_start; k < a->k_end; k++) {
-                next[(k*a->n + j)*a->n + 0]     = -2.0;  // i = 0
-                next[(k*a->n + j)*a->n + a->n-1]  =  1.0;  // i = n-1
-            }
-        }
+        // for (int j = 0; j < a->n; j++) {
+        //     for (int k = a->k_start; k < a->k_end; k++) {
+        //         next[(k*a->n + j)*a->n + 0]     = -2.0;  // i = 0
+        //         next[(k*a->n + j)*a->n + a->n-1]  =  1.0;  // i = n-1
+        //     }
+        // }
 
         pthread_barrier_wait(a->barrier);
 
