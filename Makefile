@@ -5,7 +5,7 @@ all: poisson
 # -pthread configures threading
 
 # normal flags + lil optimisation
-CFLAGS = -g -pg -Wall -pthread -O3 -march=native -funroll-loops -fno-finite-math-only -ftree-vectorize
+CFLAGS = -O3 -march=native -funroll-loops -fno-finite-math-only -ftree-vectorize
 LDFLAGS = -pthread
 
 # optimised flags

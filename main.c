@@ -23,7 +23,7 @@ int main (int argc, char **argv)
     // Default settings for solver
     int iterations = 10;
     int n = 5;
-    int threads = 1;
+    int threads = 16;
     float delta = 1;
     FILE* source_coordinates_file = NULL;
     bool debug = false;
